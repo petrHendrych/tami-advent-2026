@@ -9,7 +9,7 @@ import { Pinpoint } from './Pinpoint'
 import { gameInfo, schedule } from './schedule'
 import { Songless } from './Songless'
 import { Strands } from './Strands'
-import { Tajenka } from './Tajenka'
+import { SecretWord } from './SecretWord'
 import { Timeline } from './Timeline'
 import type { Game, GameResult } from './types'
 import { Wordle } from './Wordle'
@@ -38,8 +38,8 @@ function GameBody({ game, day, onFinish }: { game: Game; day: number; onFinish: 
       return <PhotoReveal game={game} day={day} onFinish={onFinish} />
     case 'timeline':
       return <Timeline game={game} day={day} onFinish={onFinish} />
-    case 'tajenka':
-      return <Tajenka game={game} day={day} onFinish={onFinish} />
+    case 'secret':
+      return <SecretWord game={game} day={day} onFinish={onFinish} />
   }
 }
 
@@ -114,7 +114,7 @@ export function GameModal({ day, previous, onFinish, onClose }: Props) {
                 animate={{ opacity: 1, y: 0, transition: { delay: playing ? 0.3 : 0 } }}
                 exit={{ opacity: 0 }}
               >
-                <strong>{finished.won ? 'Hotovo! ✦' : 'Tentokrát to nevyšlo'}</strong>
+                <strong>{finished.won ? 'Done! ✦' : 'Not this time'}</strong>
                 <span>{finished.detail}</span>
                 <button
                   type="button"
@@ -125,7 +125,7 @@ export function GameModal({ day, previous, onFinish, onClose }: Props) {
                     setRound((r) => r + 1)
                   }}
                 >
-                  Hrát znovu
+                  Play again
                 </button>
               </motion.div>
             )}

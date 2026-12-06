@@ -1,4 +1,4 @@
-import type { ConnectionsGame, Game } from './types'
+import type { ConnectionsGame, Game, SonglessGame } from './types'
 
 // ─────────────────────────────────────────────────────────────
 // The mini game of every day. ALL PUZZLES BELOW ARE PLACEHOLDERS –
@@ -8,24 +8,29 @@ import type { ConnectionsGame, Game } from './types'
 const connectionsA: ConnectionsGame = {
   type: 'connections',
   groups: [
-    { name: 'Zimní sporty', items: ['Lyže', 'Brusle', 'Sáně', 'Boby'] },
-    { name: 'Vánoční cukroví', items: ['Linecké', 'Vanilkové rohlíčky', 'Perníčky', 'Kokosky'] },
-    { name: 'Vánoční pohádky', items: ['Popelka', 'S čerty nejsou žerty', 'Pyšná princezna', 'Princezna ze mlejna'] },
-    { name: 'Vánoční zvyky', items: ['Lití olova', 'Krájení jablka', 'Házení střevícem', 'Pouštění lodiček'] },
+    { name: 'Winter sports', items: ['Ski', 'Skates', 'Sled', 'Bobsleigh'] },
+    { name: 'Christmas cookies', items: ['Gingerbread', 'Shortbread', 'Macaroons', 'Linzer'] },
+    { name: 'Christmas movies', items: ['Home Alone', 'Elf', 'Love Actually', 'The Grinch'] },
+    { name: "Santa's reindeer", items: ['Dasher', 'Comet', 'Cupid', 'Blitzen'] },
   ],
 }
 
 const connectionsB: ConnectionsGame = {
   type: 'connections',
   groups: [
-    { name: 'Zimní oblečení', items: ['Šála', 'Čepice', 'Rukavice', 'Kulich'] },
-    { name: 'Ozdoby na stromeček', items: ['Baňka', 'Řetěz', 'Špička', 'Hvězda'] },
-    { name: 'Vesmír', items: ['Měsíc', 'Planeta', 'Galaxie', 'Meteor'] },
-    { name: 'Sobi Santa Clause', items: ['Kometa', 'Blesk', 'Amor', 'Tanečník'] },
+    { name: 'Winter clothes', items: ['Scarf', 'Beanie', 'Mittens', 'Boots'] },
+    { name: 'Tree decorations', items: ['Bauble', 'Tinsel', 'Garland', 'Star'] },
+    { name: 'Space', items: ['Moon', 'Planet', 'Galaxy', 'Meteor'] },
+    { name: 'Carols', items: ['Silent Night', 'Jingle Bells', 'Deck the Halls', 'O Holy Night'] },
   ],
 }
 
-export const songPool = [
+/**
+ * Songs offered as suggestions while guessing in the song game ("Title – Artist").
+ * Each day's answer is added automatically; the rest are decoys, so add plenty
+ * (songs you both know) – with few songs it's too easy to guess by elimination.
+ */
+const songPool = [
   'Last Christmas – Wham!',
   'All I Want for Christmas Is You – Mariah Carey',
   'Půlnoční – Václav Neckář',
@@ -40,19 +45,19 @@ export const songPool = [
   'Underneath the Tree – Kelly Clarkson',
   'Mistletoe – Justin Bieber',
   'Do They Know It’s Christmas? – Band Aid',
-  'Purpurová – Karel Gott',
-  'Vánoce hrou bláznivou – Karel Gott',
-  'Sněží – Hana Zagorová',
-  'Rolničky, rolničky – Waldemar Matuška',
+  'Snowman – Sia',
+  'Holly Jolly Christmas – Michael Bublé',
+  'Wonderful Christmastime – Paul McCartney',
+  'Fairytale of New York – The Pogues',
 ]
 
 export const schedule: Record<number, Game> = {
-  1: { type: 'wordle', word: 'DÁREK' },
+  1: { type: 'wordle', word: 'GIFTS' },
   2: {
     type: 'pinpoint',
-    clues: ['Kapr', 'Bramborový salát', 'Rybí polévka', 'Řízek', 'Vánočka'],
-    answer: 'Štědrovečerní večeře',
-    accept: ['vecer', 'jidl', 'stedr', 'menu', 'jideln'],
+    clues: ['Turkey', 'Mince pies', 'Pudding', 'Eggnog', 'Gingerbread'],
+    answer: 'Christmas food',
+    accept: ['food', 'dinner', 'meal', 'feast', 'treat', 'eat'],
   },
   3: {
     type: 'songless',
@@ -64,32 +69,32 @@ export const schedule: Record<number, Game> = {
   5: {
     type: 'photo',
     image: 'placeholders/tree.svg',
-    question: 'Co je na obrázku?',
-    options: ['Vánoční stromeček', 'Sněhulák', 'Dárek', 'Svíčka'],
+    question: "What's in the picture?",
+    options: ['Christmas tree', 'Snowman', 'Present', 'Candle'],
   },
   6: {
     type: 'strands',
-    theme: 'Na horách',
-    words: ['SJEZDOVKA', 'LANOVKA', 'CHATA', 'BOUDA', 'VLEK', 'SVAH'],
-    spangram: 'SJEZDOVKA',
+    theme: 'In the mountains',
+    words: ['SNOWBOARD', 'CHAIRLIFT', 'CABIN', 'SLOPE', 'PEAK', 'SKIS'],
+    spangram: 'SNOWBOARD',
   },
   7: {
     type: 'timeline',
-    prompt: 'Seřaď svátky podle data',
+    prompt: 'Put these days in order',
     events: [
-      { text: 'Mikuláš', date: '5. 12.' },
-      { text: 'Lucie', date: '13. 12.' },
-      { text: 'Štědrý den', date: '24. 12.' },
-      { text: 'Silvestr', date: '31. 12.' },
-      { text: 'Tři králové', date: '6. 1.' },
+      { text: 'St Nicholas Day', date: 'Dec 6' },
+      { text: 'St Lucy’s Day', date: 'Dec 13' },
+      { text: 'Winter solstice', date: 'Dec 21' },
+      { text: 'Christmas Eve', date: 'Dec 24' },
+      { text: "New Year's Eve", date: 'Dec 31' },
     ],
   },
-  8: { type: 'wordle', word: 'ANDĚL' },
+  8: { type: 'wordle', word: 'ANGEL' },
   9: {
     type: 'pinpoint',
-    clues: ['Sáně', 'Severní pól', 'Elfové', 'Červený kabát', 'Sobi'],
+    clues: ['Sleigh', 'North Pole', 'Elves', 'Red coat', 'Reindeer'],
     answer: 'Santa Claus',
-    accept: ['santa', 'klaus', 'claus', 'deda mraz'],
+    accept: ['santa', 'claus', 'father christmas', 'st nick', 'saint nick'],
   },
   10: {
     type: 'songless',
@@ -100,33 +105,33 @@ export const schedule: Record<number, Game> = {
   11: {
     type: 'photo',
     image: 'placeholders/snowman.svg',
-    question: 'Kdo to je?',
-    options: ['Sněhulák', 'Anděl', 'Čert', 'Mikuláš'],
+    question: 'Who is this?',
+    options: ['Snowman', 'Angel', 'Santa', 'Elf'],
   },
   12: connectionsB,
   13: {
     type: 'strands',
-    theme: 'Pečeme cukroví',
-    words: ['SKOŘICE', 'VANILKA', 'MOUKA', 'MÁSLO', 'VEJCE', 'CUKR'],
-    spangram: 'VANILKA',
+    theme: 'Christmas baking',
+    words: ['CINNAMON', 'VANILLA', 'BUTTER', 'FLOUR', 'SUGAR', 'EGGS'],
+    spangram: 'CINNAMON',
   },
   14: {
     type: 'timeline',
-    prompt: 'Seřaď vynálezy od nejstaršího',
+    prompt: 'Oldest invention first',
     events: [
-      { text: 'Knihtisk', date: '1450' },
-      { text: 'Parní stroj', date: '1712' },
-      { text: 'Telefon', date: '1876' },
+      { text: 'Printing press', date: '1450' },
+      { text: 'Steam engine', date: '1712' },
+      { text: 'Telephone', date: '1876' },
       { text: 'Internet', date: '1983' },
       { text: 'Smartphone', date: '2007' },
     ],
   },
-  15: { type: 'wordle', word: 'SVÍČKA' },
+  15: { type: 'wordle', word: 'CANDLE' },
   16: {
     type: 'pinpoint',
-    clues: ['Vločka', 'Jinovatka', 'Rampouch', 'Kluziště', 'Ledová královna'],
-    answer: 'Led a mráz',
-    accept: ['led', 'mraz', 'zima', 'zmrz'],
+    clues: ['Snowflake', 'Frost', 'Icicle', 'Ice rink', 'Snow Queen'],
+    answer: 'Ice and cold',
+    accept: ['ice', 'cold', 'frozen', 'freez', 'winter', 'frost'],
   },
   17: {
     type: 'songless',
@@ -138,15 +143,15 @@ export const schedule: Record<number, Game> = {
   19: {
     type: 'photo',
     image: 'placeholders/gift.svg',
-    question: 'Co se skrývá pod stromečkem?',
-    options: ['Dárek', 'Kapr', 'Sáňky', 'Lyže'],
+    question: "What's under the tree?",
+    options: ['A present', 'A sled', 'Skis', 'A cat'],
   },
   20: {
     type: 'strands',
-    theme: 'Zvířata v zimě',
-    words: ['JEZEVEC', 'VEVERKA', 'SÝKORA', 'LIŠKA', 'ZAJÍC', 'SRNA'],
+    theme: 'Winter animals',
+    words: ['REINDEER', 'SQUIRREL', 'PENGUIN', 'HARE', 'FOX', 'OWL'],
   },
-  21: { type: 'wordle', word: 'VLOČKA' },
+  21: { type: 'wordle', word: 'FROST' },
   22: connectionsB,
   23: {
     type: 'songless',
@@ -155,25 +160,34 @@ export const schedule: Record<number, Game> = {
     artist: 'Michael Bublé',
   },
   24: {
-    type: 'tajenka',
+    type: 'secret',
     rows: [
-      { clue: 'Jehličnatý strom', answer: 'JEDLE', secretIndex: 3 },
-      { clue: 'Co najdeš pod stromečkem', answer: 'DÁREK', secretIndex: 1 },
-      { clue: 'Bílá zimní peřina', answer: 'SNÍH', secretIndex: 0 },
-      { clue: 'Ryba na Štědrý den', answer: 'KAPR', secretIndex: 0 },
-      { clue: 'Sladké pletené pečivo', answer: 'VÁNOČKA', secretIndex: 6 },
+      { clue: "Santa's ride", answer: 'SLEIGH', secretIndex: 1 },
+      { clue: 'It falls in winter', answer: 'SNOW', secretIndex: 2 },
+      { clue: 'December 24th is Christmas ___', answer: 'EVE', secretIndex: 1 },
+      { clue: 'Presents go under it', answer: 'TREE', secretIndex: 2 },
     ],
-    message: 'Tady bude finální vzkaz ♥',
+    message: 'Your final message goes here ♥',
   },
 }
 
+/** Suggestions for the song game: the pool above plus every day's answer. */
+export const songSuggestions = Array.from(
+  new Set([
+    ...songPool,
+    ...Object.values(schedule)
+      .filter((g): g is SonglessGame => g.type === 'songless')
+      .map((g) => `${g.title} – ${g.artist}`),
+  ]),
+)
+
 export const gameInfo: Record<Game['type'], { name: string; how: string }> = {
-  wordle: { name: 'Slovíčko', how: 'Uhádni slovo na 6 pokusů. Zelená = správné místo, zlatá = písmeno je jinde ve slově.' },
-  connections: { name: 'Spojovačka', how: 'Najdi 4 skupiny po 4 věcech, které mají něco společného. Máš 4 chyby.' },
-  strands: { name: 'Písmenkovka', how: 'Najdi v mřížce slova na dané téma. Táhni prstem přes sousední písmena.' },
-  pinpoint: { name: 'Co je spojuje?', how: 'Postupně se odkrývá 5 nápověd. Uhádni, co mají společného – čím dřív, tím líp.' },
-  songless: { name: 'Písnička', how: 'Poznáš písničku podle úryvku? Každý pokus nebo přeskočení úryvek prodlouží.' },
-  photo: { name: 'Rozmazaná fotka', how: 'Fotka se každým špatným tipem zaostří. Uhodneš ji co nejdřív?' },
-  timeline: { name: 'Časová osa', how: 'Seřaď události od nejstarší po nejnovější. Přetahuj je za úchyt.' },
-  tajenka: { name: 'Tajenka', how: 'Vyplň slova podle nápověd. Zvýrazněná písmena dají dohromady tajenku.' },
+  wordle: { name: 'Word Guess', how: 'Guess the word in 6 tries. Green = right spot, gold = in the word but somewhere else.' },
+  connections: { name: 'Four by Four', how: 'Find 4 groups of 4 things that have something in common. You can make 4 mistakes.' },
+  strands: { name: 'Word Hunt', how: 'Find the theme words hidden in the grid. Drag your finger across touching letters.' },
+  pinpoint: { name: 'Common Thread', how: 'Clues are revealed one by one. Guess what they have in common – the sooner the better.' },
+  songless: { name: 'Name That Tune', how: 'Can you recognise the song? Every guess or skip makes the clip longer.' },
+  photo: { name: 'Blurry Photo', how: 'The photo gets sharper with every wrong guess. How fast can you get it?' },
+  timeline: { name: 'Timeline', how: 'Put the events in order, oldest at the top. Drag them by the handle.' },
+  secret: { name: 'Secret Word', how: 'Fill in the words from the clues. The highlighted letters spell the secret word.' },
 }

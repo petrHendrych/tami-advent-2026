@@ -20,7 +20,7 @@ function Item({ event, status, locked }: { event: Event; status?: 'right' | 'wro
       {locked ? (
         <span className="timeline__date">{event.date}</span>
       ) : (
-        <span className="timeline__grip" onPointerDown={(e) => controls.start(e)} aria-label="Přetáhnout">
+        <span className="timeline__grip" onPointerDown={(e) => controls.start(e)} aria-label="Drag">
           <GripVertical size={20} />
         </span>
       )}
@@ -46,14 +46,14 @@ export function Timeline({ game, day, onFinish }: GameProps<TimelineGame>) {
     setChecked(result)
     if (result.every(Boolean)) {
       setDone(true)
-      onFinish({ won: true, detail: n === 1 ? 'Hned napoprvé!' : `Seřazeno na ${n}. pokus` })
+      onFinish({ won: true, detail: n === 1 ? 'First try!' : `Sorted on try ${n}` })
     }
   }
 
   return (
     <div className="timeline">
       <p className="timeline__prompt">{game.prompt}</p>
-      <p className="timeline__edge">↑ Nejdříve</p>
+      <p className="timeline__edge">↑ Earliest</p>
       <Reorder.Group
         axis="y"
         values={items}
@@ -67,18 +67,18 @@ export function Timeline({ game, day, onFinish }: GameProps<TimelineGame>) {
           <Item key={e.text} event={e} locked={done} status={checked ? (checked[i] ? 'right' : 'wrong') : undefined} />
         ))}
       </Reorder.Group>
-      <p className="timeline__edge">↓ Nejpozději</p>
+      <p className="timeline__edge">↓ Latest</p>
 
       {!done && (
         <div className="game-actions">
           <button type="button" className="btn" onClick={check}>
-            Zkontrolovat
+            Check
           </button>
         </div>
       )}
       {checked && !done && (
         <p className="game-flash game-flash--visible">
-          Správně je {checked.filter(Boolean).length} z {items.length}. Zkus to přeházet.
+          {checked.filter(Boolean).length} of {items.length} in the right place. Keep going!
         </p>
       )}
     </div>

@@ -4,7 +4,7 @@ import type { GameProps, StrandsGame } from './types'
 import { letters, seededRandom, shuffle } from './util'
 
 const COLS = 6
-const FILLER = 'AÁBCČDEÉĚFGHIÍJKLMNOPRŘSŠTUÚŮVYÝZŽ'
+const FILLER = 'AABCDEEEFGHIIKLMNOOPRSSTTUWY'
 
 type Grid = { rows: number; cells: string[]; paths: Record<string, number[]> }
 
@@ -115,17 +115,17 @@ export function Strands({ game, day, onFinish }: GameProps<StrandsGame>) {
     setSelection([])
     if (sel.length < 3) return
     const word = sel.map((i) => grid.cells[i]).join('')
-    if (found[word]) return flash('Už nalezeno')
+    if (found[word]) return flash('Already found')
     if (words.includes(word)) {
       const next = { ...found, [word]: sel }
       setFound(next)
       if (hinted === word) setHinted(null)
       navigator.vibrate?.(30)
       if (Object.keys(next).length === words.length) {
-        onFinish({ won: true, detail: hints ? `${hints}× nápověda` : 'Bez nápovědy!' })
+        onFinish({ won: true, detail: hints ? `${hints} hint${hints > 1 ? 's' : ''} used` : 'No hints!' })
       }
     } else {
-      flash('To není slovo z tématu')
+      flash('Not a theme word')
     }
   }
 
@@ -177,7 +177,7 @@ export function Strands({ game, day, onFinish }: GameProps<StrandsGame>) {
   return (
     <div className="strands">
       <div className="strands__theme">
-        <span>Téma</span>
+        <span>Theme</span>
         <strong>{game.theme}</strong>
       </div>
 
@@ -220,11 +220,11 @@ export function Strands({ game, day, onFinish }: GameProps<StrandsGame>) {
 
       <div className="strands__footer">
         <span>
-          Nalezeno <strong>{Object.keys(found).length}</strong> z {words.length}
+          Found <strong>{Object.keys(found).length}</strong> of {words.length}
         </span>
         {!done && (
           <button type="button" className="btn btn--ghost" onClick={hint} disabled={!!hinted}>
-            Nápověda
+            Hint
           </button>
         )}
       </div>

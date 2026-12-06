@@ -2,7 +2,7 @@
 
 export type WordleGame = {
   type: 'wordle'
-  /** The word to guess. Any length works, Czech letters included. */
+  /** The word to guess. Any length works (Czech letters too – the keyboard then shows them). */
   word: string
 }
 
@@ -57,8 +57,8 @@ export type TimelineGame = {
   events: { text: string; date: string }[]
 }
 
-export type TajenkaGame = {
-  type: 'tajenka'
+export type SecretWordGame = {
+  type: 'secret'
   /** Each row: a clue, its answer and which letter of the answer is part of the secret. */
   rows: { clue: string; answer: string; secretIndex: number }[]
   /** Shown once solved. */
@@ -73,13 +73,13 @@ export type Game =
   | SonglessGame
   | PhotoGame
   | TimelineGame
-  | TajenkaGame
+  | SecretWordGame
 
 export type GameType = Game['type']
 
 export type GameResult = {
   won: boolean
-  /** Short summary, e.g. "3/6" or "2 chyby". */
+  /** Short summary, e.g. "Solved in 3/6". */
   detail: string
 }
 

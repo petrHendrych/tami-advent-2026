@@ -5,9 +5,6 @@ import { seededRandom, shuffle } from './util'
 
 const MAX_MISTAKES = 4
 
-export const czPlural = (n: number, one: string, few: string, many: string) =>
-  n === 1 ? one : n >= 2 && n <= 4 ? few : many
-
 export function Connections({ game, day, onFinish }: GameProps<ConnectionsGame>) {
   const [order, setOrder] = useState(() =>
     shuffle(
@@ -44,7 +41,7 @@ export function Connections({ game, day, onFinish }: GameProps<ConnectionsGame>)
   const submit = () => {
     if (selected.length !== 4 || over) return
     const key = [...selected].sort().join('|')
-    if (tried.includes(key)) return flash('Tohle už jsi zkoušela')
+    if (tried.includes(key)) return flash('Already tried that')
     setTried((t) => [...t, key])
 
     const counts = new Map<number, number>()
@@ -60,7 +57,7 @@ export function Connections({ game, day, onFinish }: GameProps<ConnectionsGame>)
         setOver(true)
         onFinish({
           won: true,
-          detail: mistakes === 0 ? 'Bez jediné chyby!' : `${mistakes} ${czPlural(mistakes, 'chyba', 'chyby', 'chyb')}`,
+          detail: mistakes === 0 ? 'No mistakes!' : `${mistakes} mistake${mistakes > 1 ? 's' : ''}`,
         })
       }
       return
@@ -69,7 +66,7 @@ export function Connections({ game, day, onFinish }: GameProps<ConnectionsGame>)
     // Wrong: shake the selected tiles.
     const els = Array.from(gridRef.current?.querySelectorAll('.conn-tile--selected') ?? [])
     if (els.length) animate(els, { x: [0, -6, 6, -4, 4, 0] }, { duration: 0.4 })
-    if (best === 3) flash('Jen jedna mimo!')
+    if (best === 3) flash('One away!')
     const m = mistakes + 1
     setMistakes(m)
     if (m >= MAX_MISTAKES) {
@@ -77,7 +74,7 @@ export function Connections({ game, day, onFinish }: GameProps<ConnectionsGame>)
       setSelected([])
       // Reveal the groups that were not found.
       setTimeout(() => setSolved((prev) => [...prev, ...[0, 1, 2, 3].filter((g) => !prev.includes(g))]), 600)
-      onFinish({ won: false, detail: `Našla jsi ${solved.length} ze 4 skupin` })
+      onFinish({ won: false, detail: `Found ${solved.length} of 4 groups` })
     }
   }
 
@@ -114,7 +111,7 @@ export function Connections({ game, day, onFinish }: GameProps<ConnectionsGame>)
       </LayoutGroup>
 
       <div className="conn__status">
-        <span>Zbývající chyby:</span>
+        <span>Mistakes left:</span>
         {Array.from({ length: MAX_MISTAKES }, (_, i) => (
           <span key={i} className={`conn__dot ${i < MAX_MISTAKES - mistakes ? '' : 'conn__dot--used'}`} />
         ))}
@@ -125,13 +122,13 @@ export function Connections({ game, day, onFinish }: GameProps<ConnectionsGame>)
       {!over && (
         <div className="game-actions">
           <button type="button" className="btn btn--ghost" onClick={() => setOrder((o) => shuffle(o))}>
-            Zamíchat
+            Shuffle
           </button>
           <button type="button" className="btn btn--ghost" onClick={() => setSelected([])} disabled={!selected.length}>
-            Zrušit výběr
+            Deselect
           </button>
           <button type="button" className="btn" onClick={submit} disabled={selected.length !== 4}>
-            Odeslat
+            Submit
           </button>
         </div>
       )}

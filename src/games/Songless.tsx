@@ -1,7 +1,7 @@
 import { Pause, Play, SkipForward } from 'lucide-react'
 import { motion } from 'motion/react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { songPool } from './schedule'
+import { songSuggestions } from './schedule'
 import type { GameProps, SonglessGame } from './types'
 import { normalize } from './util'
 
@@ -119,15 +119,15 @@ export function Songless({ game, onFinish }: GameProps<SonglessGame>) {
     if (over) return
     stop()
     setQuery('')
-    const label = guess ?? 'Přeskočeno'
+    const label = guess ?? 'Skipped'
     const next = [...guesses, label]
     setGuesses(next)
     if (guess && isCorrect(guess)) {
       setState('won')
-      onFinish({ won: true, detail: `Poznáno po ${CLIPS[attempt]} s` })
+      onFinish({ won: true, detail: `Got it in ${CLIPS[attempt]} s` })
     } else if (attempt === CLIPS.length - 1) {
       setState('lost')
-      onFinish({ won: false, detail: `Byla to ${answerLabel}` })
+      onFinish({ won: false, detail: `It was ${answerLabel}` })
     } else {
       setAttempt((a) => a + 1)
     }
@@ -136,7 +136,7 @@ export function Songless({ game, onFinish }: GameProps<SonglessGame>) {
   const suggestions = useMemo(() => {
     const q = normalize(query)
     if (q.length < 2) return []
-    return songPool.filter((s) => normalize(s).includes(q) && !guesses.includes(s)).slice(0, 5)
+    return songSuggestions.filter((s) => normalize(s).includes(q) && !guesses.includes(s)).slice(0, 5)
   }, [query, guesses])
 
   return (
@@ -155,25 +155,25 @@ export function Songless({ game, onFinish }: GameProps<SonglessGame>) {
           <motion.span className="songless__fill" animate={{ width: `${(Math.min(progress, 16) / 16) * 100}%` }} transition={{ duration: 0.05 }} />
         </div>
         <div className="songless__controls">
-          <span className="songless__time">{over ? 'Celý úryvek' : `${limit} s`}</span>
+          <span className="songless__time">{over ? 'Full clip' : `${limit} s`}</span>
           <motion.button
             type="button"
             className="songless__play"
             onClick={play}
             disabled={status !== 'ready'}
             whileTap={{ scale: 0.92 }}
-            aria-label={isPlaying ? 'Zastavit' : 'Přehrát'}
+            aria-label={isPlaying ? 'Pause' : 'Play'}
           >
             {isPlaying ? <Pause size={28} /> : <Play size={28} style={{ marginLeft: 3 }} />}
           </motion.button>
           <span className="songless__time">{attempt + 1} / 6</span>
         </div>
-        {status === 'loading' && <p className="songless__status">Načítám písničku…</p>}
+        {status === 'loading' && <p className="songless__status">Loading the song…</p>}
         {status === 'error' && (
           <p className="songless__status">
-            Písničku se nepodařilo načíst.{' '}
+            Couldn't load the song.{' '}
             <button type="button" className="link" onClick={() => setReload((r) => r + 1)}>
-              Zkusit znovu
+              Try again
             </button>
           </p>
         )}
@@ -193,7 +193,7 @@ export function Songless({ game, onFinish }: GameProps<SonglessGame>) {
               if (query.trim()) commit(suggestions[0] ?? query.trim())
             }}
           >
-            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Název písničky nebo interpret" autoComplete="off" enterKeyHint="send" />
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Song title or artist" autoComplete="off" enterKeyHint="send" />
           </form>
           {suggestions.length > 0 && (
             <ul className="songless__suggest">
@@ -209,7 +209,7 @@ export function Songless({ game, onFinish }: GameProps<SonglessGame>) {
           <div className="game-actions">
             <button type="button" className="btn btn--ghost" onClick={() => commit(null)}>
               <SkipForward size={16} />{' '}
-              {attempt === CLIPS.length - 1 ? 'Vzdát se' : `Přeskočit (+${CLIPS[attempt + 1] - CLIPS[attempt]} s)`}
+              {attempt === CLIPS.length - 1 ? 'Give up' : `Skip (+${CLIPS[attempt + 1] - CLIPS[attempt]} s)`}
             </button>
           </div>
         </div>
@@ -220,7 +220,7 @@ export function Songless({ game, onFinish }: GameProps<SonglessGame>) {
           const g = guesses[i]
           const right = g && isCorrect(g)
           return (
-            <li key={i} className={g ? (right ? 'is-right' : g === 'Přeskočeno' ? 'is-skip' : 'is-wrong') : ''}>
+            <li key={i} className={g ? (right ? 'is-right' : g === 'Skipped' ? 'is-skip' : 'is-wrong') : ''}>
               {g ?? ''}
             </li>
           )

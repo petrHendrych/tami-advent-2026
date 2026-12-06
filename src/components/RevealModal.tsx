@@ -99,7 +99,7 @@ export function RevealModal({ day, alreadyOpened, onRevealed, onClose, gameOpen,
                 )}
                 <button type="button" onClick={() => onPlay(day)}>
                   {gameResult ? <Check size={18} /> : <Gamepad2 size={18} />}
-                  {gameResult ? `${gameInfo[game.type].name} – hotovo` : `Zahrát: ${gameInfo[game.type].name}`}
+                  {gameResult ? `${gameInfo[game.type].name} – done` : `Play: ${gameInfo[game.type].name}`}
                 </button>
               </motion.div>
             )}

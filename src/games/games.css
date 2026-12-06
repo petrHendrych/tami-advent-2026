@@ -181,7 +181,7 @@
 }
 
 .answer-form input,
-.tajenka__clue input {
+.secret__clue input {
   flex: 1;
   min-width: 0;
   min-height: 46px;
@@ -195,7 +195,7 @@
 }
 
 .answer-form input:focus,
-.tajenka__clue input:focus {
+.secret__clue input:focus {
   outline: none;
   border-color: var(--gold);
 }
@@ -850,14 +850,14 @@
 
 /* ── Tajenka ─────────────────────────────────────────────── */
 
-.tajenka__grid {
+.secret__grid {
   display: grid;
   gap: 3px;
   max-width: 400px;
   margin: 0 auto;
 }
 
-.tajenka__cell {
+.secret__cell {
   display: grid;
   place-items: center;
   aspect-ratio: 1;
@@ -868,51 +868,51 @@
   cursor: pointer;
 }
 
-.tajenka__cell.is-active {
+.secret__cell.is-active {
   border-color: var(--gold);
   background: rgba(217, 181, 108, 0.1);
 }
 
-.tajenka__cell.is-secret {
+.secret__cell.is-secret {
   background: rgba(217, 181, 108, 0.35);
   border-color: var(--gold);
 }
 
-.tajenka__cell.is-solved {
+.secret__cell.is-solved {
   color: var(--cream);
 }
 
-.tajenka__cell.is-solved:not(.is-secret) {
+.secret__cell.is-solved:not(.is-secret) {
   background: rgba(76, 138, 92, 0.35);
 }
 
-.tajenka__clue {
+.secret__clue {
   display: flex;
   flex-direction: column;
   gap: 8px;
   margin-top: 20px;
 }
 
-.tajenka__clue > span {
+.secret__clue > span {
   color: var(--gold);
   font-size: 12px;
   letter-spacing: 0.15em;
   text-transform: uppercase;
 }
 
-.tajenka__clue > strong {
+.secret__clue > strong {
   font-family: var(--serif);
   font-size: 24px;
   font-weight: 400;
 }
 
-.tajenka__list {
+.secret__list {
   margin: 10px 0 0;
   padding: 0;
   list-style: none;
 }
 
-.tajenka__list button {
+.secret__list button {
   width: 100%;
   padding: 8px 0;
   border: 0;
@@ -923,16 +923,16 @@
   cursor: pointer;
 }
 
-.tajenka__list .is-active button {
+.secret__list .is-active button {
   color: var(--cream);
 }
 
-.tajenka__list .is-solved button {
+.secret__list .is-solved button {
   color: #8fc39d;
   text-decoration: line-through;
 }
 
-.tajenka__done {
+.secret__done {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -941,14 +941,14 @@
   text-align: center;
 }
 
-.tajenka__done span {
+.secret__done span {
   color: var(--gold);
   font-size: 11px;
   letter-spacing: 0.26em;
   text-transform: uppercase;
 }
 
-.tajenka__done strong {
+.secret__done strong {
   color: var(--gold);
   font-family: var(--serif);
   font-size: 48px;
@@ -956,7 +956,7 @@
   letter-spacing: 0.1em;
 }
 
-.tajenka__done p {
+.secret__done p {
   margin: 8px 0 0;
   font-size: 16px;
 }

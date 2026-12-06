@@ -1,10 +1,10 @@
 import { motion } from 'motion/react'
 import { useMemo, useRef, useState } from 'react'
-import type { GameProps, TajenkaGame } from './types'
+import type { GameProps, SecretWordGame } from './types'
 import { letters, normalize } from './util'
 
-/** Classic Czech "tajenka": answer every row, the highlighted column spells the secret. */
-export function Tajenka({ game, onFinish }: GameProps<TajenkaGame>) {
+/** Answer every row; the highlighted column spells the secret word. */
+export function SecretWord({ game, onFinish }: GameProps<SecretWordGame>) {
   const rows = useMemo(() => game.rows.map((r) => ({ ...r, chars: letters(r.answer) })), [game.rows])
   // Align rows so the secret letters form one column.
   const left = Math.max(...rows.map((r) => r.secretIndex))
@@ -31,7 +31,7 @@ export function Tajenka({ game, onFinish }: GameProps<TajenkaGame>) {
       if (nextUnsolved === -1) {
         setDone(true)
         inputRef.current?.blur()
-        onFinish({ won: true, detail: 'Tajenka vyluštěna' })
+        onFinish({ won: true, detail: 'Secret word revealed' })
       } else {
         setTimeout(() => setActive(nextUnsolved), 250)
       }
@@ -39,8 +39,8 @@ export function Tajenka({ game, onFinish }: GameProps<TajenkaGame>) {
   }
 
   return (
-    <div className="tajenka">
-      <div className="tajenka__grid" style={{ gridTemplateColumns: `repeat(${width}, 1fr)` }} onClick={() => inputRef.current?.focus()}>
+    <div className="secret">
+      <div className="secret__grid" style={{ gridTemplateColumns: `repeat(${width}, 1fr)` }} onClick={() => inputRef.current?.focus()}>
         {rows.map((r, ri) =>
           Array.from({ length: width }, (_, ci) => {
             const li = ci - (left - r.secretIndex)
@@ -50,7 +50,7 @@ export function Tajenka({ game, onFinish }: GameProps<TajenkaGame>) {
               <span
                 key={`${ri}-${ci}`}
                 className={[
-                  'tajenka__cell',
+                  'secret__cell',
                   li === r.secretIndex && 'is-secret',
                   ri === active && !done && 'is-active',
                   solved[ri] && 'is-solved',
@@ -67,22 +67,22 @@ export function Tajenka({ game, onFinish }: GameProps<TajenkaGame>) {
       </div>
 
       {!done && (
-        <div className="tajenka__clue">
+        <div className="secret__clue">
           <span>
-            {active + 1}. ({rows[active].chars.length} písmen)
+            {active + 1}. ({rows[active].chars.length} letters)
           </span>
           <strong>{rows[active].clue}</strong>
           <input
             ref={inputRef}
             value={values[active]}
             onChange={(e) => change(e.target.value)}
-            placeholder="Napiš odpověď"
+            placeholder="Type the answer"
             autoComplete="off"
             autoCapitalize="characters"
             spellCheck={false}
             enterKeyHint="next"
           />
-          <ol className="tajenka__list">
+          <ol className="secret__list">
             {rows.map((r, i) => (
               <li key={i} className={`${i === active ? 'is-active' : ''} ${solved[i] ? 'is-solved' : ''}`}>
                 <button type="button" onClick={() => setActive(i)}>
@@ -95,8 +95,8 @@ export function Tajenka({ game, onFinish }: GameProps<TajenkaGame>) {
       )}
 
       {done && (
-        <motion.div className="tajenka__done" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
-          <span>Tajenka</span>
+        <motion.div className="secret__done" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
+          <span>Secret word</span>
           <strong>{secret}</strong>
           <p>{game.message}</p>
         </motion.div>

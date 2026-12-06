@@ -5,22 +5,22 @@
 export const YEAR = 2026
 
 export const site = {
-  brand: 'Tamin advent',
-  eyebrow: '24 okének · 24 malých radostí',
-  titleLine1: 'Trocha prosincové',
-  titleLine2: 'magie.',
-  subtitle: 'Zpomal, zachumlej se a každý den najdi za okénkem malou radost.',
-  subtitle2: 'Jedno překvapení denně až do Štědrého dne.',
-  datePill: '1. – 24. prosince',
-  gridCaption: 'Těšení je půlka zábavy',
-  progress: (opened: number) => `${opened} / 24 otevřeno`,
-  month: 'Prosinec',
-  date: (day: number) => `${day}. prosince`,
-  today: 'Dnes',
-  scratchHint: 'Setři kartičku prstem',
-  lockedToast: (day: number) => `Ještě ne! Okénko ${day} se otevře ${day}. prosince.`,
-  close: 'Zavřít',
-  footer: 'S láskou ♥',
+  brand: "Tami's Advent",
+  eyebrow: '24 doors · 24 little delights',
+  titleLine1: 'A little December',
+  titleLine2: 'magic.',
+  subtitle: 'Slow down. Get cozy. Find a little joy behind every door.',
+  subtitle2: 'One surprise, every day until Christmas.',
+  datePill: 'December 1 – 24',
+  gridCaption: 'A little anticipation is part of the magic',
+  progress: (opened: number) => `${opened} / 24 unwrapped`,
+  month: 'December',
+  date: (day: number) => `December ${day}`,
+  today: 'Today',
+  scratchHint: 'Scratch the card to reveal it',
+  lockedToast: (day: number) => `Not yet! Door ${day} opens on December ${day}.`,
+  close: 'Close',
+  footer: 'Made with love ♥',
 }
 
 export type DayContent = {
@@ -31,9 +31,9 @@ export type DayContent = {
 // One entry per day, index 0 = December 1.
 // Placeholder texts – replace with the real ones.
 export const days: DayContent[] = Array.from({ length: 24 }, (_, i) => ({
-  title: `Překvapení č. ${i + 1}`,
+  title: `Surprise #${i + 1}`,
   text:
     i === 23
-      ? 'Veselé Vánoce! Tohle je poslední okénko – sem přijde velký závěrečný vzkaz.'
-      : 'Sem přijde text pro tento den – vzkaz, vzpomínka nebo malý plán na dnešek.',
+      ? 'Merry Christmas! This is the last door – placeholder for the big finale message.'
+      : 'Placeholder text for this day. A little note, a memory or a tiny plan for today will go here.',
 }))

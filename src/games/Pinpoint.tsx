@@ -18,7 +18,7 @@ export function Pinpoint({ game, onFinish }: GameProps<PinpointGame>) {
     if (ok) {
       setState('won')
       setShown(5)
-      onFinish({ won: true, detail: `Uhodnuto po ${shown}. nápovědě` })
+      onFinish({ won: true, detail: `Solved after ${shown} clue${shown > 1 ? 's' : ''}` })
       return
     }
     animate(formRef.current, { x: [0, -8, 8, -5, 5, 0] }, { duration: 0.4 })
@@ -26,7 +26,7 @@ export function Pinpoint({ game, onFinish }: GameProps<PinpointGame>) {
     setGuess('')
     if (shown === 5) {
       setState('lost')
-      onFinish({ won: false, detail: `Odpověď: ${game.answer}` })
+      onFinish({ won: false, detail: `Answer: ${game.answer}` })
     } else {
       setShown((s) => s + 1)
     }
@@ -44,7 +44,7 @@ export function Pinpoint({ game, onFinish }: GameProps<PinpointGame>) {
                 </motion.span>
               ) : (
                 <motion.span key="hidden" className="pinpoint__hidden" exit={{ rotateX: 90, opacity: 0 }}>
-                  Nápověda {i + 1}
+                  Clue {i + 1}
                 </motion.span>
               )}
             </AnimatePresence>
@@ -57,12 +57,12 @@ export function Pinpoint({ game, onFinish }: GameProps<PinpointGame>) {
           <input
             value={guess}
             onChange={(e) => setGuess(e.target.value)}
-            placeholder="Co mají společného?"
+            placeholder="What do they have in common?"
             autoComplete="off"
             enterKeyHint="send"
           />
           <button type="submit" className="btn" disabled={!guess.trim()}>
-            Tipnout
+            Guess
           </button>
         </form>
       ) : (

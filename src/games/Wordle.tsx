@@ -1,19 +1,25 @@
 import { Delete } from 'lucide-react'
 import { motion, useAnimate } from 'motion/react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { schedule } from './schedule'
 import type { GameProps, WordleGame } from './types'
 import { letters } from './util'
 
 type Mark = 'correct' | 'present' | 'absent'
 const MAX = 6
 
-const KEY_ROWS = [
+const ACCENT_ROWS = [
   ['Ě', 'Š', 'Č', 'Ř', 'Ž', 'Ý', 'Á', 'Í', 'É'],
   ['Ú', 'Ů', 'Ó', 'Ď', 'Ť', 'Ň'],
-  ['Q', 'W', 'E', 'R', 'T', 'Z', 'U', 'I', 'O', 'P'],
-  ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L'],
-  ['ENTER', 'Y', 'X', 'C', 'V', 'B', 'N', 'M', 'BACK'],
 ]
+const BASE_ROWS = [
+  ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
+  ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L'],
+  ['ENTER', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', 'BACK'],
+]
+// Czech letters are offered only if some day's word uses them (decided for all days, so it gives nothing away).
+const needsAccents = Object.values(schedule).some((g) => g.type === 'wordle' && /[^A-Z]/i.test(g.word))
+const KEY_ROWS = needsAccents ? [...ACCENT_ROWS, ...BASE_ROWS] : BASE_ROWS
 const ALL_KEYS = new Set(KEY_ROWS.flat())
 
 function evaluate(guess: string[], answer: string[]): Mark[] {
@@ -75,7 +81,7 @@ export function Wordle({ game, onFinish }: GameProps<WordleGame>) {
         if (won || next.length === MAX) {
           setDone(true)
           setTimeout(
-            () => onFinish({ won, detail: won ? `Uhodnuto na ${next.length}. pokus` : `Slovo bylo ${game.word.toUpperCase()}` }),
+            () => onFinish({ won, detail: won ? `Solved in ${next.length}/6` : `The word was ${game.word.toUpperCase()}` }),
             len * 120 + 500,
           )
         }
@@ -131,16 +137,16 @@ export function Wordle({ game, onFinish }: GameProps<WordleGame>) {
 
       <div className="keyboard">
         {KEY_ROWS.map((row, ri) => (
-          <div className={`keyboard__row ${ri < 2 ? 'keyboard__row--accents' : ''}`} key={ri}>
+          <div className={`keyboard__row ${row === ACCENT_ROWS[0] || row === ACCENT_ROWS[1] ? 'keyboard__row--accents' : ''}`} key={ri}>
             {row.map((k) => (
               <button
                 key={k}
                 type="button"
                 className={`key ${k.length > 1 ? 'key--wide' : ''} ${keyMarks.get(k) ? `key--${keyMarks.get(k)}` : ''}`}
                 onClick={() => press(k)}
-                aria-label={k === 'BACK' ? 'Smazat' : k === 'ENTER' ? 'Potvrdit' : k}
+                aria-label={k === 'BACK' ? 'Delete' : k === 'ENTER' ? 'Enter' : k}
               >
-                {k === 'BACK' ? <Delete size={18} /> : k === 'ENTER' ? 'OK' : k}
+                {k === 'BACK' ? <Delete size={18} /> : k === 'ENTER' ? 'Enter' : k}
               </button>
             ))}
           </div>

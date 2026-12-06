@@ -70,7 +70,7 @@ export function ScratchLayer({ day, enabled, onRevealed }: Props) {
       ctx.fillText(pad(day), w / 2, h * 0.44)
       ctx.font = `500 ${Math.max(11, Math.round(w * 0.035))}px Jost, sans-serif`
       ctx.letterSpacing = '4px'
-      ctx.fillText('✦  SETŘI MĚ  ✦', w / 2, h * 0.7)
+      ctx.fillText('✦  SCRATCH ME  ✦', w / 2, h * 0.7)
     }
 
     document.fonts.ready.then(paint)
@@ -168,5 +168,5 @@ export function ScratchLayer({ day, enabled, onRevealed }: Props) {
     }
   }, [enabled])
 
-  return <canvas ref={ref} className={`scratch${done ? ' scratch--done' : ''}`} aria-label="Setři kartičku" />
+  return <canvas ref={ref} className={`scratch${done ? ' scratch--done' : ''}`} aria-label="Scratch to reveal" />
 }

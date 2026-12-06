@@ -55,19 +55,19 @@ export function PhotoReveal({ game, day, onFinish }: GameProps<PhotoGame>) {
     if (over || wrong.includes(opt)) return
     if (opt === correct) {
       setWon(true)
-      onFinish({ won: true, detail: wrong.length ? `Uhodnuto na ${wrong.length + 1}. pokus` : 'Hned napoprvé!' })
+      onFinish({ won: true, detail: wrong.length ? `Got it on try ${wrong.length + 1}` : 'First try!' })
     } else {
       const next = [...wrong, opt]
       setWrong(next)
       navigator.vibrate?.(40)
-      if (next.length >= game.options.length - 1) onFinish({ won: false, detail: `Správně: ${correct}` })
+      if (next.length >= game.options.length - 1) onFinish({ won: false, detail: `Answer: ${correct}` })
     }
   }
 
   return (
     <div className="photo">
       <motion.div className="photo__frame" key={level} initial={{ filter: 'blur(6px)' }} animate={{ filter: 'blur(0px)' }}>
-        {failed ? <p className="photo__error">Fotku se nepodařilo načíst</p> : <canvas ref={canvasRef} />}
+        {failed ? <p className="photo__error">Couldn't load the photo</p> : <canvas ref={canvasRef} />}
       </motion.div>
 
       <p className="photo__question">{game.question}</p>
