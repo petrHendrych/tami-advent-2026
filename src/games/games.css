@@ -582,10 +582,21 @@
   background: rgba(0, 0, 0, 0.3);
 }
 
+.photo__frame {
+  display: flex;
+  justify-content: center;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+/* Tall phone photos: keep the question and answers on screen. */
 .photo__frame canvas {
   display: block;
-  width: 100%;
+  width: auto;
   height: auto;
+  max-width: 100%;
+  max-height: max(220px, calc(100dvh - 400px));
 }
 
 .photo__error {

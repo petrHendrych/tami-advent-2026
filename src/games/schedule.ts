@@ -57,9 +57,9 @@ export const schedule: Record<number, Game> = {
   },
   5: {
     type: 'photo',
-    image: 'placeholders/tree.svg',
-    question: "What's in the picture?",
-    options: ['Christmas tree', 'Snowman', 'Present', 'Candle'],
+    image: 'photos/day5.jpg',
+    question: 'Which drive was this?',
+    options: ['First drive to Rakovice', 'Trip to Drage', 'Drive to Čajka v oblakoch', 'Trip to Opava'],
   },
   6: {
     // DRAFT
@@ -97,10 +97,11 @@ export const schedule: Record<number, Game> = {
     ],
   },
   11: {
+    // DRAFT – please confirm the question and the right answer (first option)
     type: 'photo',
-    image: 'placeholders/snowman.svg',
-    question: 'Who is this?',
-    options: ['Snowman', 'Angel', 'Santa', 'Elf'],
+    image: 'photos/day11.jpg',
+    question: 'Where were we?',
+    options: ['Drage', 'Kos', 'Opava', 'Rakovice'],
   },
   12: {
     type: 'songless',
@@ -145,10 +146,11 @@ export const schedule: Record<number, Game> = {
   },
   18: connectionsChristmas,
   19: {
+    // DRAFT – please confirm the question and the right answer (first option)
     type: 'photo',
-    image: 'placeholders/gift.svg',
-    question: "What's under the tree?",
-    options: ['A present', 'A sled', 'Skis', 'A cat'],
+    image: 'photos/day19.jpg',
+    question: 'Which city are these Christmas lights in?',
+    options: ['Vienna', 'Prague', 'Bratislava', 'Budapest'],
   },
   20: {
     // DRAFT
