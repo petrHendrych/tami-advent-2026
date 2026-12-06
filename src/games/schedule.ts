@@ -26,7 +26,7 @@ const connectionsB: ConnectionsGame = {
 }
 
 export const schedule: Record<number, Game> = {
-  1: { type: 'wordle', word: 'GIFTS' },
+  1: { type: 'wordle', word: 'ADVENT' },
   2: {
     type: 'pinpoint',
     clues: ['Turkey', 'Mince pies', 'Pudding', 'Eggnog', 'Gingerbread'],
@@ -61,7 +61,7 @@ export const schedule: Record<number, Game> = {
     artist: 'Jana Kirschner',
     requireArtist: true,
   },
-  8: { type: 'wordle', word: 'ANGEL' },
+  8: { type: 'wordle', word: 'WRAPPED' },
   9: {
     type: 'pinpoint',
     clues: ['Sleigh', 'North Pole', 'Elves', 'Red coat', 'Reindeer'],
@@ -109,7 +109,7 @@ export const schedule: Record<number, Game> = {
       { text: 'Smartphone', date: '2007' },
     ],
   },
-  15: { type: 'wordle', word: 'CANDLE' },
+  15: { type: 'wordle', word: 'STICKA' },
   16: {
     type: 'pinpoint',
     clues: ['Snowflake', 'Frost', 'Icicle', 'Ice rink', 'Snow Queen'],
@@ -135,7 +135,7 @@ export const schedule: Record<number, Game> = {
     theme: 'Winter animals',
     words: ['REINDEER', 'SQUIRREL', 'PENGUIN', 'HARE', 'FOX', 'OWL'],
   },
-  21: { type: 'wordle', word: 'FROST' },
+  21: { type: 'wordle', word: 'SANDY' },
   22: connectionsB,
   23: {
     type: 'songless',
