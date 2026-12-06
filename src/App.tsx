@@ -1,122 +1,141 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import confetti from 'canvas-confetti'
+import { CalendarDays, Sparkles } from 'lucide-react'
+import { AnimatePresence, MotionConfig } from 'motion/react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { DoorCard } from './components/DoorCard'
+import { RevealModal } from './components/RevealModal'
+import { Snow } from './components/Snow'
+import { TestPanel } from './components/TestPanel'
+import { site } from './content'
+import { isTestMode, isToday, isUnlocked, useNow, useOpenedDays, useTestDay } from './state'
 
-function App() {
-  const [count, setCount] = useState(0)
+type Active = { day: number; alreadyOpened: boolean }
 
-  return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+function celebrate() {
+  const colors = ['#d9b56c', '#f3ead6', '#8e2f3c', '#3f6b52']
+  const burst = (x: number) =>
+    confetti({ particleCount: 90, spread: 75, startVelocity: 45, origin: { x, y: 0.7 }, colors, disableForReducedMotion: true })
+  burst(0.2)
+  burst(0.8)
+  setTimeout(() => burst(0.5), 300)
 }
 
-export default App
+export default function App() {
+  const { opened, markOpened, reset } = useOpenedDays()
+  const [testDay, setTestDay] = useTestDay()
+  const now = useNow(testDay)
+  const [active, setActive] = useState<Active | null>(null)
+  const [toast, setToast] = useState<string | null>(null)
+  const toastTimer = useRef<number>(0)
+  const [intro, setIntro] = useState(true)
+
+  // The staggered entrance plays only once; cards re-mounted after closing appear in place.
+  useEffect(() => {
+    const id = window.setTimeout(() => setIntro(false), 1500)
+    return () => window.clearTimeout(id)
+  }, [])
+
+  const showToast = useCallback((msg: string) => {
+    setToast(msg)
+    window.clearTimeout(toastTimer.current)
+    toastTimer.current = window.setTimeout(() => setToast(null), 2600)
+  }, [])
+
+  useEffect(() => () => window.clearTimeout(toastTimer.current), [])
+
+  const onOpen = useCallback(
+    (day: number) => {
+      setIntro(false)
+      setActive({ day, alreadyOpened: opened.includes(day) })
+    },
+    [opened],
+  )
+
+  const onClose = useCallback(() => setActive(null), [])
+
+  const onRevealed = useCallback(
+    (day: number) => {
+      markOpened(day)
+      if (day === 24) setTimeout(celebrate, 250)
+    },
+    [markOpened],
+  )
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <Snow />
+      <div className="glow" aria-hidden />
+
+      <header className="header">
+        <span className="brand">
+          <Sparkles size={18} strokeWidth={1.25} />
+          {site.brand}
+        </span>
+      </header>
+
+      <main className="main">
+        <section className="hero">
+          <p className="eyebrow">{site.eyebrow}</p>
+          <h1 className="title">
+            {site.titleLine1}
+            <em>{site.titleLine2}</em>
+          </h1>
+          <p className="subtitle">
+            {site.subtitle}
+            <br />
+            {site.subtitle2}
+          </p>
+          <span className="pill">
+            <CalendarDays size={14} strokeWidth={1.5} />
+            {site.datePill}
+          </span>
+        </section>
+
+        <section className="calendar">
+          <div className="calendar__bar">
+            <span className="calendar__caption">{site.gridCaption}</span>
+            <span className="calendar__progress">{site.progress(opened.length)}</span>
+          </div>
+          <div className="grid">
+            {Array.from({ length: 24 }, (_, i) => i + 1).map((day) =>
+              active?.day === day ? (
+                <div key={day} className="door-placeholder" aria-hidden />
+              ) : (
+                <DoorCard
+                  key={day}
+                  day={day}
+                  unlocked={isUnlocked(day, now)}
+                  opened={opened.includes(day)}
+                  today={isToday(day, now)}
+                  intro={intro}
+                  onOpen={onOpen}
+                  onLocked={(d) => showToast(site.lockedToast(d))}
+                />
+              ),
+            )}
+          </div>
+        </section>
+
+        <footer className="footer">{site.footer}</footer>
+      </main>
+
+      <AnimatePresence>
+        {active && (
+          <RevealModal
+            key={active.day}
+            day={active.day}
+            alreadyOpened={active.alreadyOpened}
+            onRevealed={onRevealed}
+            onClose={onClose}
+          />
+        )}
+      </AnimatePresence>
+
+      <div className={`toast${toast ? ' toast--visible' : ''}`} role="status">
+        {toast}
+      </div>
+
+      {isTestMode && <TestPanel testDay={testDay} setTestDay={setTestDay} onReset={reset} />}
+    </MotionConfig>
+  )
+}
