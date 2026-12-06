@@ -41,10 +41,11 @@ const connectionsCzech: ConnectionsGame = {
 export const schedule: Record<number, Game> = {
   1: { type: 'wordle', word: 'ADVENT' },
   2: {
+    // DRAFT
     type: 'pinpoint',
-    clues: ['Turkey', 'Mince pies', 'Pudding', 'Eggnog', 'Gingerbread'],
-    answer: 'Christmas food',
-    accept: ['food', 'dinner', 'meal', 'feast', 'treat', 'eat'],
+    clues: ['Needles', 'Lights', 'Baubles', 'Star on top', 'Presents underneath'],
+    answer: 'Christmas tree',
+    accept: ['tree', 'stromec', 'smrk', 'jedl'],
   },
   3: connectionsUs,
   4: {
@@ -61,10 +62,11 @@ export const schedule: Record<number, Game> = {
     options: ['Christmas tree', 'Snowman', 'Present', 'Candle'],
   },
   6: {
+    // DRAFT
     type: 'strands',
-    theme: 'In the mountains',
-    words: ['SNOWBOARD', 'CHAIRLIFT', 'CABIN', 'SLOPE', 'PEAK', 'SKIS'],
-    spangram: 'SNOWBOARD',
+    theme: 'Prague in December',
+    words: ['TRDELNIK', 'CANDLES', 'LIGHTS', 'CAROLS', 'PUNCH', 'MARKET'],
+    spangram: 'MARKET',
   },
   7: {
     type: 'songless',
@@ -76,20 +78,22 @@ export const schedule: Record<number, Game> = {
   },
   8: { type: 'wordle', word: 'WRAPPED' },
   9: {
+    // DRAFT – callbacks to day 3
     type: 'pinpoint',
-    clues: ['Sleigh', 'North Pole', 'Elves', 'Red coat', 'Reindeer'],
-    answer: 'Santa Claus',
-    accept: ['santa', 'claus', 'father christmas', 'st nick', 'saint nick'],
+    clues: ['Calathea', 'Tyler concert', 'Spinach', 'The Grinch', 'Christmas tree'],
+    answer: 'Green things',
+    accept: ['green', 'zelen'],
   },
   10: {
+    // DRAFT
     type: 'timeline',
-    prompt: 'Put these days in order',
+    prompt: 'Christmas songs – oldest first',
     events: [
-      { text: 'St Nicholas Day', date: 'Dec 6' },
-      { text: 'St Lucy’s Day', date: 'Dec 13' },
-      { text: 'Winter solstice', date: 'Dec 21' },
-      { text: 'Christmas Eve', date: 'Dec 24' },
-      { text: "New Year's Eve", date: 'Dec 31' },
+      { text: 'White Christmas', date: '1942' },
+      { text: 'Jingle Bell Rock', date: '1957' },
+      { text: 'Last Christmas', date: '1984' },
+      { text: 'All I Want for Christmas Is You', date: '1994' },
+      { text: 'Santa Tell Me', date: '2014' },
     ],
   },
   11: {
@@ -106,28 +110,31 @@ export const schedule: Record<number, Game> = {
     artist: 'KAROL G',
   },
   13: {
+    // DRAFT – callback to the Kos holiday
     type: 'strands',
-    theme: 'Christmas baking',
-    words: ['CINNAMON', 'VANILLA', 'BUTTER', 'FLOUR', 'SUGAR', 'EGGS'],
-    spangram: 'CINNAMON',
+    theme: 'Greek holiday',
+    words: ['ISLAND', 'SUNSET', 'OLIVES', 'BEACH', 'GYROS', 'OUZO', 'KOS'],
+    spangram: 'ISLAND',
   },
   14: {
+    // DRAFT
     type: 'timeline',
-    prompt: 'Oldest invention first',
+    prompt: 'Christmas firsts – oldest first',
     events: [
-      { text: 'Printing press', date: '1450' },
-      { text: 'Steam engine', date: '1712' },
-      { text: 'Telephone', date: '1876' },
-      { text: 'Internet', date: '1983' },
-      { text: 'Smartphone', date: '2007' },
+      { text: 'First Christmas card', date: '1843' },
+      { text: 'Christmas crackers invented', date: '1847' },
+      { text: 'Electric lights on a Christmas tree', date: '1882' },
+      { text: 'First Rockefeller Center tree', date: '1931' },
+      { text: 'Rudolph the Red-Nosed Reindeer created', date: '1939' },
     ],
   },
   15: { type: 'wordle', word: 'STICKA' },
   16: {
+    // DRAFT
     type: 'pinpoint',
-    clues: ['Snowflake', 'Frost', 'Icicle', 'Ice rink', 'Snow Queen'],
-    answer: 'Ice and cold',
-    accept: ['ice', 'cold', 'frozen', 'freez', 'winter', 'frost'],
+    clues: ['Glass', 'Tiny village', 'Water', 'Shake it', 'Falling snow'],
+    answer: 'Snow globe',
+    accept: ['globe', 'snehov', 'koule'],
   },
   17: {
     type: 'songless',
@@ -144,9 +151,11 @@ export const schedule: Record<number, Game> = {
     options: ['A present', 'A sled', 'Skis', 'A cat'],
   },
   20: {
+    // DRAFT
     type: 'strands',
-    theme: 'Winter animals',
-    words: ['REINDEER', 'SQUIRREL', 'PENGUIN', 'HARE', 'FOX', 'OWL'],
+    theme: 'Winter evening',
+    words: ['BLANKET', 'CANDLE', 'CUDDLE', 'COCOA', 'MOVIE', 'SOCKS', 'COZY'],
+    spangram: 'BLANKET',
   },
   21: { type: 'wordle', word: 'SANDY' },
   22: connectionsCzech,
@@ -158,14 +167,15 @@ export const schedule: Record<number, Game> = {
     artist: 'Maria Čírová',
   },
   24: {
+    // DRAFT – the final message is yours to write
     type: 'secret',
     rows: [
-      { clue: "Santa's ride", answer: 'SLEIGH', secretIndex: 1 },
-      { clue: 'It falls in winter', answer: 'SNOW', secretIndex: 2 },
-      { clue: 'December 24th is Christmas ___', answer: 'EVE', secretIndex: 1 },
-      { clue: 'Presents go under it', answer: 'TREE', secretIndex: 2 },
+      { clue: 'One of our plants, starts with C', answer: 'CALATHEA', secretIndex: 2 },
+      { clue: 'Greek island of our holiday', answer: 'KOS', secretIndex: 1 },
+      { clue: 'Vlado ___ (trip to Rakovice)', answer: 'VACH', secretIndex: 0 },
+      { clue: 'Colour of the Tyler concert', answer: 'GREEN', secretIndex: 2 },
     ],
-    message: 'Your final message goes here ♥',
+    message: 'Merry Christmas, Tami ♥',
   },
 }
 

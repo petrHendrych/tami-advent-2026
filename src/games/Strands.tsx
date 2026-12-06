@@ -79,7 +79,14 @@ export function Strands({ game, day, onFinish }: GameProps<StrandsGame>) {
   const spangram = game.spangram?.toUpperCase()
   const grid = useMemo(() => buildGrid(words, day * 7919), [words, day])
   const [found, setFound] = useState<Record<string, number[]>>({})
-  const [selection, setSelection] = useState<number[]>([])
+  const [selection, setSelectionState] = useState<number[]>([])
+  // Refs mirror the state so pointer events always see the latest values, even between renders.
+  const selRef = useRef<number[]>([])
+  const foundRef = useRef<Record<string, number[]>>({})
+  const setSelection = (next: number[]) => {
+    selRef.current = next
+    setSelectionState(next)
+  }
   const [message, setMessage] = useState('')
   const [hinted, setHinted] = useState<string | null>(null)
   const [hints, setHints] = useState(0)
@@ -103,21 +110,23 @@ export function Strands({ game, day, onFinish }: GameProps<StrandsGame>) {
 
   const extend = (cell: number) => {
     if (used.has(cell)) return
-    setSelection((sel) => {
-      if (!sel.length) return [cell]
-      if (sel[sel.length - 2] === cell) return sel.slice(0, -1) // slide back = undo
-      if (sel.includes(cell) || !adjacent(sel[sel.length - 1], cell)) return sel
-      return [...sel, cell]
-    })
+    const sel = selRef.current
+    if (!sel.length) setSelection([cell])
+    else if (sel[sel.length - 2] === cell) setSelection(sel.slice(0, -1)) // slide back = undo
+    else if (!sel.includes(cell) && adjacent(sel[sel.length - 1], cell)) setSelection([...sel, cell])
   }
 
   const submit = (sel: number[]) => {
     setSelection([])
     if (sel.length < 3) return
     const word = sel.map((i) => grid.cells[i]).join('')
+    const found = foundRef.current
     if (found[word]) return flash('Already found')
     if (words.includes(word)) {
-      const next = { ...found, [word]: sel }
+      // Always light up the word where it was hidden, so a lookalike path elsewhere
+      // can never use up letters that another word needs.
+      const next = { ...found, [word]: grid.paths[word] ?? sel }
+      foundRef.current = next
       setFound(next)
       if (hinted === word) setHinted(null)
       navigator.vibrate?.(30)
@@ -138,6 +147,7 @@ export function Strands({ game, day, onFinish }: GameProps<StrandsGame>) {
     gridRef.current?.setPointerCapture(e.pointerId)
 
     // Tap mode: tapping the last letter again submits, a non-touching letter starts over.
+    const selection = selRef.current
     if (selection.length && selection[selection.length - 1] === cell) {
       dragging.current = false
       submit(selection)
@@ -154,14 +164,14 @@ export function Strands({ game, day, onFinish }: GameProps<StrandsGame>) {
     if (!dragging.current) return
     const cell = cellAt(e.clientX, e.clientY)
     if (cell === null) return
-    if (cell !== selection[selection.length - 1]) moved.current = true
+    if (cell !== selRef.current[selRef.current.length - 1]) moved.current = true
     extend(cell)
   }
 
   const onPointerUp = () => {
     if (!dragging.current) return
     dragging.current = false
-    if (moved.current) submit(selection)
+    if (moved.current) submit(selRef.current)
   }
 
   const hint = () => {
@@ -186,7 +196,11 @@ export function Strands({ game, day, onFinish }: GameProps<StrandsGame>) {
       <div
         ref={gridRef}
         className="strands__grid"
-        style={{ gridTemplateColumns: `repeat(${COLS}, 1fr)` }}
+        style={{
+          gridTemplateColumns: `repeat(${COLS}, 1fr)`,
+          // Fit the whole grid on screen: dragging over it can't scroll the page.
+          width: `min(100%, 360px, calc((100dvh - 330px) * ${COLS / grid.rows}))`,
+        }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
