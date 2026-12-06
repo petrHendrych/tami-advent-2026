@@ -1,7 +1,7 @@
 import { Delete } from 'lucide-react'
 import { motion, useAnimate } from 'motion/react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { schedule } from './schedule'
+import { vault } from '../vault'
 import type { GameProps, WordleGame } from './types'
 import { letters } from './util'
 
@@ -18,9 +18,8 @@ const BASE_ROWS = [
   ['ENTER', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', 'BACK'],
 ]
 // Czech letters are offered only if some day's word uses them (decided for all days, so it gives nothing away).
-const needsAccents = Object.values(schedule).some((g) => g.type === 'wordle' && /[^A-Z]/i.test(g.word))
-const KEY_ROWS = needsAccents ? [...ACCENT_ROWS, ...BASE_ROWS] : BASE_ROWS
-const ALL_KEYS = new Set(KEY_ROWS.flat())
+const needsAccents = () => Object.values(vault.schedule).some((g) => g.type === 'wordle' && /[^A-Z]/i.test(g.word))
+const keyRows = () => (needsAccents() ? [...ACCENT_ROWS, ...BASE_ROWS] : BASE_ROWS)
 
 function evaluate(guess: string[], answer: string[]): Mark[] {
   const marks: Mark[] = guess.map(() => 'absent')
@@ -100,7 +99,7 @@ export function Wordle({ game, onFinish }: GameProps<WordleGame>) {
       else if (e.key === 'Backspace') press('BACK')
       else {
         const k = e.key.toUpperCase()
-        if (k.length === 1 && (ALL_KEYS.has(k) || /\p{L}/u.test(k))) press(k)
+        if (k.length === 1 && /\p{L}/u.test(k)) press(k)
       }
     }
     window.addEventListener('keydown', onKey)
@@ -136,7 +135,7 @@ export function Wordle({ game, onFinish }: GameProps<WordleGame>) {
       </div>
 
       <div className="keyboard">
-        {KEY_ROWS.map((row, ri) => (
+        {keyRows().map((row, ri) => (
           <div className={`keyboard__row ${row === ACCENT_ROWS[0] || row === ACCENT_ROWS[1] ? 'keyboard__row--accents' : ''}`} key={ri}>
             {row.map((k) => (
               <button

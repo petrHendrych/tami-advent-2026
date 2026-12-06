@@ -1,9 +1,10 @@
 import { Check, Gamepad2, X } from 'lucide-react'
 import { motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
-import { days, site } from '../content'
+import { site } from '../content'
 import { DayIcon, dayTone } from '../design'
-import { gameInfo, schedule } from '../games/schedule'
+import { gameInfo } from '../games/schedule'
+import { vault } from '../vault'
 import type { GameResult } from '../games/types'
 import { flyTransition } from '../motion'
 import { DoorFace } from './DoorCard'
@@ -22,8 +23,8 @@ type Props = {
 export function RevealModal({ day, alreadyOpened, onRevealed, onClose, gameOpen, gameResult, onPlay }: Props) {
   const [ready, setReady] = useState(false)
   const [revealed, setRevealed] = useState(alreadyOpened)
-  const content = days[day - 1]
-  const game = schedule[day]
+  const content = vault.days[day - 1]
+  const game = vault.schedule[day]
   // After the game sheet closes, the button background flies back dark and turns gold again.
   const returning = useRef(false)
   if (gameOpen) returning.current = true

@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "seal": "node scripts/vault.mjs seal",
+    "unseal": "node scripts/vault.mjs unseal"
   },
   "dependencies": {
     "@fontsource/eb-garamond": "^5.3.0",

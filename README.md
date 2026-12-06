@@ -1,32 +1,25 @@
-# React + TypeScript + Vite
+# December advent – my way
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A private advent calendar: 24 scratch-off doors, each with a mini game.
 
-Currently, two official plugins are available:
+## Privacy
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+All personal content (notes, puzzles, songs, photos) is encrypted with AES-256-GCM.
+The repo and the website only contain the encrypted files (`public/vault/`, `vault-source.bin`).
+The page decrypts them in the browser with the key from the link:
 
-## React Compiler
+    https://petrhendrych.github.io/tami-advent-2026/?key=<64-char hex key>
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+The key is remembered on that device, so later visits work without it.
 
-## Expanding the Oxlint configuration
+## Editing content
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
+The editable sources live in `private/` (git-ignored):
+`private/days.ts` (door notes), `private/schedule.ts` (games), `private/photos/`.
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+echo <key> > private/key.txt   # once, on a fresh checkout
+npm run unseal                 # restore private/ from vault-source.bin
+# …edit files in private/…
+npm run seal                   # re-encrypt into public/vault + vault-source.bin, then commit
 ```
-
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.

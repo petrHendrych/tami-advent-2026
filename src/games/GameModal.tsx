@@ -6,7 +6,8 @@ import { flyTransition } from '../motion'
 import { Connections } from './Connections'
 import { PhotoReveal } from './PhotoReveal'
 import { Pinpoint } from './Pinpoint'
-import { gameInfo, schedule } from './schedule'
+import { vault } from '../vault'
+import { gameInfo } from './schedule'
 import { Songless } from './Songless'
 import { Strands } from './Strands'
 import { SecretWord } from './SecretWord'
@@ -45,7 +46,7 @@ function GameBody({ game, day, onFinish }: { game: Game; day: number; onFinish: 
 
 /** Full-screen sheet that grows out of the revealed card. */
 export function GameModal({ day, previous, onFinish, onClose }: Props) {
-  const game = schedule[day]
+  const game = vault.schedule[day]
   const info = gameInfo[game.type]
   const [round, setRound] = useState(0)
   const [finished, setFinished] = useState<GameResult | undefined>(previous)

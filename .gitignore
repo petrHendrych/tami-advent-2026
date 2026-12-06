@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Personal content: only the encrypted copies (public/vault, vault-source.bin) are committed
+private/

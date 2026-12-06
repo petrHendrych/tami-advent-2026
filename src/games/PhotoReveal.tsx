@@ -6,7 +6,7 @@ import { seededRandom, shuffle } from './util'
 /** Pixel block size as a share of the image width, from blurriest to sharp. */
 const LEVELS = [1 / 9, 1 / 16, 1 / 30, 1 / 60, 0]
 
-export const assetUrl = (path: string) => (/^(https?:)?\/\//.test(path) ? path : import.meta.env.BASE_URL + path)
+export const assetUrl = (path: string) => (/^((https?:)?\/\/|blob:|data:)/.test(path) ? path : import.meta.env.BASE_URL + path)
 
 export function PhotoReveal({ game, day, onFinish }: GameProps<PhotoGame>) {
   const canvasRef = useRef<HTMLCanvasElement>(null)

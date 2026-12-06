@@ -115,6 +115,26 @@ button {
   line-height: 1.1;
 }
 
+.locked {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  min-height: 100dvh;
+  padding: 24px max(20px, env(safe-area-inset-left));
+  text-align: center;
+}
+
+.locked > svg {
+  color: var(--gold);
+}
+
+.locked .subtitle {
+  margin: 4px auto 0;
+}
+
 .subtitle {
   max-width: 44ch;
   margin: 20px auto 22px;
