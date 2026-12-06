@@ -33,14 +33,14 @@ export const schedule: Record<number, Game> = {
     answer: 'Christmas food',
     accept: ['food', 'dinner', 'meal', 'feast', 'treat', 'eat'],
   },
-  3: {
+  3: connectionsA,
+  4: {
     type: 'songless',
-    deezerId: 1036586,
-    deezerQuery: 'artist:"Wham!" track:"Last Christmas"',
-    title: 'Last Christmas',
-    artist: 'Wham!',
+    deezerId: 1091608002,
+    deezerQuery: 'artist:"Vašo Patejdl" track:"Ak nie si moja"',
+    title: 'Ak nie si moja',
+    artist: 'Vašo Patejdl',
   },
-  4: connectionsA,
   5: {
     type: 'photo',
     image: 'placeholders/tree.svg',
@@ -54,6 +54,20 @@ export const schedule: Record<number, Game> = {
     spangram: 'SNOWBOARD',
   },
   7: {
+    type: 'songless',
+    deezerId: 6945797,
+    deezerQuery: 'artist:"Jana Kirschner" track:"Modra"',
+    title: 'Modra',
+    artist: 'Jana Kirschner',
+  },
+  8: { type: 'wordle', word: 'ANGEL' },
+  9: {
+    type: 'pinpoint',
+    clues: ['Sleigh', 'North Pole', 'Elves', 'Red coat', 'Reindeer'],
+    answer: 'Santa Claus',
+    accept: ['santa', 'claus', 'father christmas', 'st nick', 'saint nick'],
+  },
+  10: {
     type: 'timeline',
     prompt: 'Put these days in order',
     events: [
@@ -64,26 +78,19 @@ export const schedule: Record<number, Game> = {
       { text: "New Year's Eve", date: 'Dec 31' },
     ],
   },
-  8: { type: 'wordle', word: 'ANGEL' },
-  9: {
-    type: 'pinpoint',
-    clues: ['Sleigh', 'North Pole', 'Elves', 'Red coat', 'Reindeer'],
-    answer: 'Santa Claus',
-    accept: ['santa', 'claus', 'father christmas', 'st nick', 'saint nick'],
-  },
-  10: {
-    type: 'songless',
-    deezerQuery: 'artist:"Mariah Carey" track:"All I Want for Christmas Is You"',
-    title: 'All I Want for Christmas Is You',
-    artist: 'Mariah Carey',
-  },
   11: {
     type: 'photo',
     image: 'placeholders/snowman.svg',
     question: 'Who is this?',
     options: ['Snowman', 'Angel', 'Santa', 'Elf'],
   },
-  12: connectionsB,
+  12: {
+    type: 'songless',
+    deezerId: 4208859922,
+    deezerQuery: 'artist:"KAROL G" track:"BbY WOW"',
+    title: 'BbY WOW',
+    artist: 'KAROL G',
+  },
   13: {
     type: 'strands',
     theme: 'Christmas baking',
@@ -110,9 +117,10 @@ export const schedule: Record<number, Game> = {
   },
   17: {
     type: 'songless',
-    deezerQuery: 'artist:"Václav Neckář" track:"Půlnoční"',
-    title: 'Půlnoční',
-    artist: 'Václav Neckář',
+    deezerId: 2071505847,
+    deezerQuery: 'artist:"CA$HANOVA BULHAR" track:"Praha den a noc"',
+    title: 'Praha den a noc',
+    artist: 'Ca$hanova Bulhar',
   },
   18: connectionsA,
   19: {
@@ -130,9 +138,10 @@ export const schedule: Record<number, Game> = {
   22: connectionsB,
   23: {
     type: 'songless',
-    deezerQuery: 'artist:"Michael Bublé" track:"It\'s Beginning to Look a Lot Like Christmas"',
-    title: "It's Beginning to Look a Lot Like Christmas",
-    artist: 'Michael Bublé',
+    deezerId: 2420006465,
+    deezerQuery: 'artist:"Maria Cirova" track:"Vloupám se"',
+    title: 'Vloupám se',
+    artist: 'Maria Čírová',
   },
   24: {
     type: 'secret',
