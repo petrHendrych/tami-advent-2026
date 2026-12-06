@@ -67,6 +67,8 @@ export type SecretWordGame = {
   type: 'secret'
   /** Each row: a clue, its answer and which letter of the answer is part of the secret. */
   rows: { clue: string; answer: string; secretIndex: number }[]
+  /** How the secret word is shown once solved, e.g. with a space ('LOVE YOU'). Defaults to the letters joined. */
+  secretText?: string
   /** Shown once solved. */
   message: string
 }

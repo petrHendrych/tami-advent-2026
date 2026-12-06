@@ -97,7 +97,7 @@ export function SecretWord({ game, onFinish }: GameProps<SecretWordGame>) {
       {done && (
         <motion.div className="secret__done" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
           <span>Secret word</span>
-          <strong>{secret}</strong>
+          <strong>{game.secretText ?? secret}</strong>
           <p>{game.message}</p>
         </motion.div>
       )}
