@@ -10,6 +10,7 @@ import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto'
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { boardWords, buildBoard } from './strands.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const PRIVATE = join(root, 'private')
@@ -49,6 +50,14 @@ async function seal() {
   const { days } = await import(pathToFileURL(join(PRIVATE, 'days.ts')).href)
   const { schedule } = await import(pathToFileURL(join(PRIVATE, 'schedule.ts')).href)
   if (days.length !== 24) throw new Error(`Expected 24 days, got ${days.length}`)
+
+  // Word Hunt boards are built here once, so they are the same on every device and the
+  // list of other English words on the board (for hints) doesn't have to ship a dictionary.
+  for (const [day, game] of Object.entries(schedule)) {
+    if (game.type !== 'strands') continue
+    game.board = buildBoard(game.words, game.spangram, Number(day))
+    game.extraWords = boardWords(game.board)
+  }
 
   rmSync(VAULT, { recursive: true, force: true })
   mkdirSync(VAULT, { recursive: true })

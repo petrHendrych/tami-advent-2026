@@ -19,6 +19,10 @@ export type StrandsGame = {
   words: string[]
   /** Optional word that spans the theme (highlighted in gold). Must also be in `words`. */
   spangram?: string
+  /** Added by `npm run seal`: the letters tile the whole board, so all words together must fill a rectangle (e.g. 42, 48 or 63 letters). */
+  board?: { cols: number; rows: number; cells: string[]; paths: Record<string, number[]> }
+  /** Added by `npm run seal`: other English words (4+ letters) that can be traced on the board; they count towards hints. */
+  extraWords?: string[]
 }
 
 export type PinpointGame = {

@@ -1,105 +1,57 @@
 import { motion } from 'motion/react'
 import { useMemo, useRef, useState } from 'react'
 import type { GameProps, StrandsGame } from './types'
-import { letters, seededRandom, shuffle } from './util'
 
-const COLS = 6
-const FILLER = 'AABCDEEEFGHIIKLMNOOPRSSTTUWY'
+/** Words that fill the hint meter once. */
+const WORDS_PER_HINT = 3
+/** Shortest word that counts. */
+const MIN_LENGTH = 4
 
-type Grid = { rows: number; cells: string[]; paths: Record<string, number[]> }
+type Hint = { word: string; spelled: boolean }
 
-const neighbours = (i: number, rows: number) => {
-  const r = Math.floor(i / COLS)
-  const c = i % COLS
-  const out: number[] = []
-  for (let dr = -1; dr <= 1; dr++)
-    for (let dc = -1; dc <= 1; dc++) {
-      if (!dr && !dc) continue
-      const nr = r + dr
-      const nc = c + dc
-      if (nr >= 0 && nr < rows && nc >= 0 && nc < COLS) out.push(nr * COLS + nc)
-    }
-  return out
-}
-
-const adjacent = (a: number, b: number) =>
-  Math.abs(Math.floor(a / COLS) - Math.floor(b / COLS)) <= 1 && Math.abs((a % COLS) - (b % COLS)) <= 1 && a !== b
-
-/** Hides every word as a path of touching cells, then fills the gaps with random letters. */
-function buildGrid(words: string[], seed: number): Grid {
-  const total = words.reduce((n, w) => n + letters(w).length, 0)
-  let rows = Math.max(6, Math.ceil((total * 1.15) / COLS))
-  const rand = seededRandom(seed)
-  const sorted = [...words].sort((a, b) => letters(b).length - letters(a).length)
-
-  for (;;) {
-    for (let attempt = 0; attempt < 400; attempt++) {
-      const cells: string[] = Array(rows * COLS).fill('')
-      const paths: Record<string, number[]> = {}
-      let ok = true
-
-      for (const word of sorted) {
-        const chars = letters(word)
-        const dfs = (path: number[]): number[] | null => {
-          if (path.length === chars.length) return path
-          const options = shuffle(neighbours(path[path.length - 1], rows), rand).filter((n) => !cells[n] && !path.includes(n))
-          for (const n of options) {
-            const res = dfs([...path, n])
-            if (res) return res
-          }
-          return null
-        }
-        let placed: number[] | null = null
-        for (const start of shuffle(
-          cells.map((_, i) => i).filter((i) => !cells[i]),
-          rand,
-        ).slice(0, 12)) {
-          placed = dfs([start])
-          if (placed) break
-        }
-        if (!placed) {
-          ok = false
-          break
-        }
-        placed.forEach((cell, i) => (cells[cell] = chars[i]))
-        paths[word] = placed
-      }
-
-      if (ok) {
-        for (let i = 0; i < cells.length; i++) if (!cells[i]) cells[i] = FILLER[Math.floor(rand() * FILLER.length)]
-        return { rows, cells, paths }
-      }
-    }
-    rows++
-  }
-}
-
-export function Strands({ game, day, onFinish }: GameProps<StrandsGame>) {
-  const words = useMemo(() => game.words.map((w) => w.toUpperCase()), [game.words])
+export function Strands({ game, onFinish }: GameProps<StrandsGame>) {
+  // The board is built when the content is sealed (scripts/strands.mjs).
+  const board = game.board!
+  const { cols, rows, cells, paths } = board
+  const words = useMemo(() => Object.keys(paths), [paths])
   const spangram = game.spangram?.toUpperCase()
-  const grid = useMemo(() => buildGrid(words, day * 7919), [words, day])
+  const extraWords = useMemo(() => new Set(game.extraWords ?? []), [game.extraWords])
+
+  const adjacent = (a: number, b: number) =>
+    a !== b && Math.abs(Math.floor(a / cols) - Math.floor(b / cols)) <= 1 && Math.abs((a % cols) - (b % cols)) <= 1
+
   const [found, setFound] = useState<Record<string, number[]>>({})
+  const [extras, setExtras] = useState<string[]>([])
+  const [hint, setHint] = useState<Hint | null>(null)
+  const [hintsUsed, setHintsUsed] = useState(0)
   const [selection, setSelectionState] = useState<number[]>([])
+  const [message, setMessage] = useState('')
   // Refs mirror the state so pointer events always see the latest values, even between renders.
   const selRef = useRef<number[]>([])
   const foundRef = useRef<Record<string, number[]>>({})
+  const extrasRef = useRef<string[]>([])
   const setSelection = (next: number[]) => {
     selRef.current = next
     setSelectionState(next)
   }
-  const [message, setMessage] = useState('')
-  const [hinted, setHinted] = useState<string | null>(null)
-  const [hints, setHints] = useState(0)
   const dragging = useRef(false)
   const moved = useRef(false)
   const gridRef = useRef<HTMLDivElement>(null)
+  const flashTimer = useRef(0)
 
   const used = useMemo(() => new Set(Object.values(found).flat()), [found])
   const done = Object.keys(found).length === words.length
 
+  // Hint meter: every WORDS_PER_HINT non-theme words earn one hint.
+  const credits = Math.floor(extras.length / WORDS_PER_HINT) - hintsUsed
+  const progress = credits > 0 ? WORDS_PER_HINT : extras.length % WORDS_PER_HINT
+  // A word already spelled out is the strongest hint – nothing more to give until it's found.
+  const canHint = credits > 0 && !(hint?.spelled && !found[hint.word])
+
   const flash = (msg: string) => {
     setMessage(msg)
-    setTimeout(() => setMessage(''), 1600)
+    window.clearTimeout(flashTimer.current)
+    flashTimer.current = window.setTimeout(() => setMessage(''), 1600)
   }
 
   const cellAt = (x: number, y: number) => {
@@ -118,24 +70,33 @@ export function Strands({ game, day, onFinish }: GameProps<StrandsGame>) {
 
   const submit = (sel: number[]) => {
     setSelection([])
-    if (sel.length < 3) return
-    const word = sel.map((i) => grid.cells[i]).join('')
-    const found = foundRef.current
-    if (found[word]) return flash('Already found')
+    if (sel.length < 2) return
+    const word = sel.map((i) => cells[i]).join('')
+    const foundNow = foundRef.current
+
     if (words.includes(word)) {
+      if (foundNow[word]) return flash('Already found')
       // Always light up the word where it was hidden, so a lookalike path elsewhere
       // can never use up letters that another word needs.
-      const next = { ...found, [word]: grid.paths[word] ?? sel }
+      const next = { ...foundNow, [word]: paths[word] }
       foundRef.current = next
       setFound(next)
-      if (hinted === word) setHinted(null)
+      if (hint?.word === word) setHint(null)
       navigator.vibrate?.(30)
+      if (word === spangram) flash('SPANGRAM!')
       if (Object.keys(next).length === words.length) {
-        onFinish({ won: true, detail: hints ? `${hints} hint${hints > 1 ? 's' : ''} used` : 'No hints!' })
+        onFinish({ won: true, detail: hintsUsed ? `${hintsUsed} hint${hintsUsed > 1 ? 's' : ''} used` : 'No hints!' })
       }
-    } else {
-      flash('Not a theme word')
+      return
     }
+
+    if (word.length < MIN_LENGTH) return flash('Too short')
+    if (!extraWords.has(word)) return flash('Not in word list')
+    if (extrasRef.current.includes(word)) return flash('Already found')
+    const next = [...extrasRef.current, word]
+    extrasRef.current = next
+    setExtras(next)
+    flash(next.length % WORDS_PER_HINT === 0 ? 'Hint ready!' : `${word} · ${next.length % WORDS_PER_HINT}/${WORDS_PER_HINT} towards a hint`)
   }
 
   const onPointerDown = (e: React.PointerEvent) => {
@@ -147,17 +108,14 @@ export function Strands({ game, day, onFinish }: GameProps<StrandsGame>) {
     gridRef.current?.setPointerCapture(e.pointerId)
 
     // Tap mode: tapping the last letter again submits, a non-touching letter starts over.
-    const selection = selRef.current
-    if (selection.length && selection[selection.length - 1] === cell) {
+    const sel = selRef.current
+    if (sel.length && sel[sel.length - 1] === cell) {
       dragging.current = false
-      submit(selection)
+      submit(sel)
       return
     }
-    if (selection.length && adjacent(selection[selection.length - 1], cell) && !selection.includes(cell)) {
-      setSelection([...selection, cell])
-    } else {
-      setSelection([cell])
-    }
+    if (sel.length && adjacent(sel[sel.length - 1], cell) && !sel.includes(cell)) setSelection([...sel, cell])
+    else setSelection([cell])
   }
 
   const onPointerMove = (e: React.PointerEvent) => {
@@ -174,15 +132,23 @@ export function Strands({ game, day, onFinish }: GameProps<StrandsGame>) {
     if (moved.current) submit(selRef.current)
   }
 
-  const hint = () => {
+  // First hint outlines a word's letters; a second hint on the same word spells it out in order.
+  const takeHint = () => {
+    if (!canHint) return
+    setHintsUsed((h) => h + 1)
+    if (hint && !found[hint.word]) {
+      setHint({ word: hint.word, spelled: true })
+      return
+    }
     const missing = words.filter((w) => !found[w])
-    if (!missing.length) return
-    setHinted(missing[0])
-    setHints((h) => h + 1)
+    const next = missing.find((w) => w !== spangram) ?? missing[0]
+    if (next) setHint({ word: next, spelled: false })
   }
 
-  const center = (i: number) => [(i % COLS) + 0.5, Math.floor(i / COLS) + 0.5]
-  const line = (cells: number[]) => cells.map((i) => center(i).join(',')).join(' ')
+  const hintPath = hint && !found[hint.word] ? paths[hint.word] : null
+  const center = (i: number) => [(i % cols) + 0.5, Math.floor(i / cols) + 0.5]
+  const line = (path: number[]) => path.map((i) => center(i).join(',')).join(' ')
+  const step = 0.28 // seconds between letters of a spelled-out hint
 
   return (
     <div className="strands">
@@ -191,39 +157,58 @@ export function Strands({ game, day, onFinish }: GameProps<StrandsGame>) {
         <strong>{game.theme}</strong>
       </div>
 
-      <p className="strands__current">{selection.map((i) => grid.cells[i]).join('') || ' '}</p>
+      <p className="strands__current">{selection.map((i) => cells[i]).join('') || ' '}</p>
 
       <div
         ref={gridRef}
         className="strands__grid"
         style={{
-          gridTemplateColumns: `repeat(${COLS}, 1fr)`,
-          // Fit the whole grid on screen: dragging over it can't scroll the page.
-          width: `min(100%, 360px, calc((100dvh - 330px) * ${COLS / grid.rows}))`,
+          gridTemplateColumns: `repeat(${cols}, 1fr)`,
+          // Fit the whole board on screen: dragging over it can't scroll the page.
+          width: `min(100%, 380px, calc((100dvh - 370px) * ${cols / rows}))`,
         }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
       >
-        <svg className="strands__lines" viewBox={`0 0 ${COLS} ${grid.rows}`} preserveAspectRatio="none" aria-hidden>
-          {Object.entries(found).map(([w, cells]) => (
-            <polyline key={w} points={line(cells)} className={w === spangram ? 'is-span' : 'is-found'} />
+        <svg className="strands__lines" viewBox={`0 0 ${cols} ${rows}`} preserveAspectRatio="none" aria-hidden>
+          {Object.entries(found).map(([w, path]) => (
+            <polyline key={w} points={line(path)} className={w === spangram ? 'is-span' : 'is-found'} />
           ))}
           {selection.length > 1 && <polyline points={line(selection)} className="is-selecting" />}
         </svg>
-        {grid.cells.map((ch, i) => {
-          const foundWord = Object.entries(found).find(([, cells]) => cells.includes(i))?.[0]
+        {cells.map((ch, i) => {
+          const foundWord = Object.entries(found).find(([, path]) => path.includes(i))?.[0]
+          const hintIndex = hintPath && !foundWord ? hintPath.indexOf(i) : -1
+          const spelled = hint?.spelled && hintIndex >= 0
           const cls = [
             'strands__cell',
             selection.includes(i) && 'is-selected',
             foundWord && (foundWord === spangram ? 'is-span' : 'is-found'),
-            hinted && grid.paths[hinted]?.includes(i) && !foundWord && 'is-hint',
+            hintIndex >= 0 && 'is-hint',
+            spelled && 'is-spelled',
           ]
             .filter(Boolean)
             .join(' ')
           return (
-            <motion.span key={i} data-cell={i} className={cls} animate={foundWord ? { scale: [1, 1.18, 1] } : undefined}>
+            <motion.span
+              key={spelled ? `${i}-spelled` : i}
+              data-cell={i}
+              className={cls}
+              animate={foundWord ? { scale: [1, 1.18, 1] } : spelled ? { scale: [1, 1.28, 1] } : undefined}
+              transition={
+                spelled
+                  ? {
+                      duration: 0.45,
+                      delay: hintIndex * step,
+                      repeat: Infinity,
+                      // Same cycle length for every letter, so they keep pulsing in order.
+                      repeatDelay: hintPath!.length * step + 0.9 - 0.45,
+                    }
+                  : undefined
+              }
+            >
               {ch}
             </motion.span>
           )
@@ -234,11 +219,18 @@ export function Strands({ game, day, onFinish }: GameProps<StrandsGame>) {
 
       <div className="strands__footer">
         <span>
-          Found <strong>{Object.keys(found).length}</strong> of {words.length}
+          Found <strong>{Object.keys(found).length}</strong> of {words.length} theme words
         </span>
         {!done && (
-          <button type="button" className="btn btn--ghost" onClick={hint} disabled={!!hinted}>
-            Hint
+          <button
+            type="button"
+            className={`strands__hint ${canHint ? 'is-ready' : ''}`}
+            onClick={takeHint}
+            disabled={!canHint}
+            style={{ ['--progress' as string]: progress / WORDS_PER_HINT }}
+            aria-label={canHint ? 'Use a hint' : `${progress} of ${WORDS_PER_HINT} words towards a hint`}
+          >
+            <span>Hint</span>
           </button>
         )}
       </div>
