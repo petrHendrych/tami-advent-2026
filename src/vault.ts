@@ -44,10 +44,11 @@ export async function unlock(): Promise<UnlockResult> {
 
     Object.assign(vault, data)
     localStorage.setItem(STORAGE_KEY, hex)
-    // Keep the address bar clean; the key is remembered on this device.
-    if (fromUrl) {
-      const search = url.search.replace(/[?&]key=[^&]*/, '').replace(/^&/, '?')
-      window.history.replaceState(null, '', url.pathname + search + url.hash)
+    // Keep the key in the address: "Add to Home Screen" installs the page as it is now, and on iPhone
+    // the installed app has its own storage, so it must start from a link that carries the key.
+    if (!fromUrl) {
+      url.searchParams.set('key', hex)
+      window.history.replaceState(null, '', url.pathname + url.search.replace(/=(?=&|$)/g, '') + url.hash)
     }
     return 'ok'
   } catch (e) {
