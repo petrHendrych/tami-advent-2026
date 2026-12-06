@@ -6,8 +6,8 @@ export const YEAR = 2026
 
 export const site = {
   eyebrow: '24 doors · 24 little delights',
-  titleLine1: 'A little December',
-  titleLine2: 'magic.',
+  titleLine1: 'December advent',
+  titleLine2: 'my way',
   subtitle: 'Clean your head between tests. Find a little joy behind every door.',
   subtitle2: 'One surprise, every day until Christmas.',
   datePill: 'December 1 – 24',
