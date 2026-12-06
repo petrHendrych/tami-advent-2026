@@ -97,7 +97,6 @@ export const schedule: Record<number, Game> = {
     ],
   },
   11: {
-    // DRAFT – please confirm the question and the right answer (first option)
     type: 'photo',
     image: 'photos/day11.jpg',
     question: 'Where were we?',
@@ -146,11 +145,10 @@ export const schedule: Record<number, Game> = {
   },
   18: connectionsChristmas,
   19: {
-    // DRAFT – please confirm the question and the right answer (first option)
     type: 'photo',
     image: 'photos/day19.jpg',
-    question: 'Which city are these Christmas lights in?',
-    options: ['Vienna', 'Prague', 'Bratislava', 'Budapest'],
+    question: 'Where was this photo taken?',
+    options: ['Jakubské náměstí', 'Náměstí Svobody', 'Zelný trh', 'Moravské náměstí'],
   },
   20: {
     // DRAFT
