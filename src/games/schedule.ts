@@ -148,7 +148,7 @@ export const schedule: Record<number, Game> = {
     type: 'photo',
     image: 'photos/day19.jpg',
     question: 'Where was this photo taken?',
-    options: ['Jakubské náměstí', 'Náměstí Svobody', 'Zelný trh', 'Moravské náměstí'],
+    options: ['Dominikánské náměstí', 'Náměstí Svobody', 'Zelný trh', 'Moravské náměstí'],
   },
   20: {
     // DRAFT
