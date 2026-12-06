@@ -8,7 +8,7 @@ export const site = {
   eyebrow: '24 doors · 24 little delights',
   titleLine1: 'December advent',
   titleLine2: 'my way',
-  subtitle: 'Clean your head between tests. Find a little joy behind every door.',
+  subtitle: 'Clear your head between tests. Find a little joy behind every door.',
   subtitle2: 'One surprise, every day until Christmas.',
   datePill: 'December 1 – 24',
   gridCaption: 'A little anticipation is part of the magic',
