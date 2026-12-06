@@ -85,7 +85,6 @@ export function ScratchLayer({ day, enabled, onRevealed }: Props) {
     const canvas = ref.current!
     const ctx = canvas.getContext('2d', { willReadFrequently: true })!
     let drawing = false
-    let lastPt: { x: number; y: number } | null = null
     let lastCheck = 0
 
     const toCanvas = (e: PointerEvent) => {
@@ -125,34 +124,81 @@ export function ScratchLayer({ day, enabled, onRevealed }: Props) {
 
     const brush = () => (canvas.width / canvas.clientWidth) * Math.max(26, canvas.clientWidth * 0.1)
 
-    const down = (e: PointerEvent) => {
-      if (doneRef.current) return
-      drawing = true
-      canvas.setPointerCapture(e.pointerId)
-      lastPt = toCanvas(e)
-      move(e)
-    }
-    const move = (e: PointerEvent) => {
-      if (!drawing || doneRef.current) return
-      const p = toCanvas(e)
+    type Pt = { x: number; y: number }
+    // The stroke is drawn as quadratic curves through the midpoints between pointer samples,
+    // so fast moves give one smooth line instead of straight pieces with visible round joints.
+    let prev: Pt | null = null
+    let mid: Pt | null = null
+    let queue: Pt[] = []
+    let frame = 0
+
+    const erase = (draw: (c: CanvasRenderingContext2D) => void) => {
       ctx.save()
       ctx.setTransform(1, 0, 0, 1, 0, 0)
       ctx.globalCompositeOperation = 'destination-out'
+      // Opaque, so every stroke removes the foil completely (a translucent one left darker overlaps).
+      ctx.strokeStyle = '#000'
+      ctx.globalAlpha = 1
       ctx.lineCap = 'round'
       ctx.lineJoin = 'round'
       ctx.lineWidth = brush()
       ctx.beginPath()
-      ctx.moveTo(lastPt!.x, lastPt!.y)
-      ctx.lineTo(p.x + 0.01, p.y)
+      draw(ctx)
       ctx.stroke()
       ctx.restore()
-      lastPt = p
+    }
+
+    const flush = () => {
+      frame = 0
+      if (!queue.length || !prev || !mid) return
+      const pts = queue
+      queue = []
+      erase((c) => {
+        c.moveTo(mid!.x, mid!.y)
+        for (const p of pts) {
+          const m = { x: (prev!.x + p.x) / 2, y: (prev!.y + p.y) / 2 }
+          c.quadraticCurveTo(prev!.x, prev!.y, m.x, m.y)
+          prev = p
+          mid = m
+        }
+      })
       check()
+    }
+
+    const down = (e: PointerEvent) => {
+      if (doneRef.current) return
+      drawing = true
+      canvas.setPointerCapture(e.pointerId)
+      prev = mid = toCanvas(e)
+      erase((c) => {
+        c.moveTo(prev!.x, prev!.y)
+        c.lineTo(prev!.x + 0.01, prev!.y)
+      })
+    }
+    const move = (e: PointerEvent) => {
+      if (!drawing || doneRef.current) return
+      // Coalesced events hold every finger position since the last frame, not just the latest.
+      const events = e.getCoalescedEvents?.() ?? []
+      for (const ev of events.length ? events : [e]) {
+        const p = toCanvas(ev)
+        const last = queue[queue.length - 1] ?? prev!
+        if (Math.hypot(p.x - last.x, p.y - last.y) > 1) queue.push(p)
+      }
+      if (!frame) frame = requestAnimationFrame(flush)
     }
     const up = () => {
       if (!drawing) return
       drawing = false
-      lastPt = null
+      cancelAnimationFrame(frame)
+      flush()
+      // Finish the line to the last point.
+      if (prev && mid && !doneRef.current) {
+        erase((c) => {
+          c.moveTo(mid!.x, mid!.y)
+          c.lineTo(prev!.x, prev!.y)
+        })
+      }
+      prev = mid = null
       check(true)
     }
 
@@ -165,6 +211,7 @@ export function ScratchLayer({ day, enabled, onRevealed }: Props) {
       canvas.removeEventListener('pointermove', move)
       canvas.removeEventListener('pointerup', up)
       canvas.removeEventListener('pointercancel', up)
+      cancelAnimationFrame(frame)
     }
   }, [enabled])
 
