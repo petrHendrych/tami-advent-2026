@@ -5,23 +5,36 @@ import type { ConnectionsGame, Game } from './types'
 // replace them with personal ones. Types are documented in ./types.ts.
 // ─────────────────────────────────────────────────────────────
 
-const connectionsA: ConnectionsGame = {
+// Groups are listed from easiest to hardest (colours: gold, green, pink, purple).
+const connectionsUs: ConnectionsGame = {
   type: 'connections',
   groups: [
-    { name: 'Winter sports', items: ['Ski', 'Skates', 'Sled', 'Bobsleigh'] },
-    { name: 'Christmas cookies', items: ['Gingerbread', 'Shortbread', 'Macaroons', 'Linzer'] },
-    { name: 'Christmas movies', items: ['Home Alone', 'Elf', 'Love Actually', 'The Grinch'] },
-    { name: "Santa's reindeer", items: ['Dasher', 'Comet', 'Cupid', 'Blitzen'] },
+    { name: 'Our plants', items: ['Pothos', 'Calathea', 'Orchid', 'Ficus'] },
+    { name: 'Tyler concert', items: ['Green', 'Fireworks', 'Singing', 'Prague'] },
+    { name: 'Our holiday in Kos', items: ['Car', 'Island', 'All inclusive', 'Asklepion'] },
+    { name: 'Trip to Rakovice', items: ['Deers', 'Šuki kebab', 'Vlado Vach', 'Kúty'] },
   ],
 }
 
-const connectionsB: ConnectionsGame = {
+// DRAFT – waiting for approval.
+const connectionsChristmas: ConnectionsGame = {
   type: 'connections',
   groups: [
-    { name: 'Winter clothes', items: ['Scarf', 'Beanie', 'Mittens', 'Boots'] },
-    { name: 'Tree decorations', items: ['Bauble', 'Tinsel', 'Garland', 'Star'] },
-    { name: 'Space', items: ['Moon', 'Planet', 'Galaxy', 'Meteor'] },
-    { name: 'Carols', items: ['Silent Night', 'Jingle Bells', 'Deck the Halls', 'O Holy Night'] },
+    { name: 'Christmas movies', items: ['Elf', 'Home Alone', 'Love Actually', 'Klaus'] },
+    { name: 'Kinds of paper', items: ['Wrapping', 'Tissue', 'Baking', 'Toilet'] },
+    { name: "Santa's reindeer", items: ['Dancer', 'Prancer', 'Comet', 'Cupid'] },
+    { name: 'Artists of our songs', items: ['Kirschner', 'Patejdl', 'Karol G', 'Bulhar'] },
+  ],
+}
+
+// DRAFT – waiting for approval.
+const connectionsCzech: ConnectionsGame = {
+  type: 'connections',
+  groups: [
+    { name: 'Winter sports', items: ['Ski', 'Sled', 'Skates', 'Bobsleigh'] },
+    { name: 'Czech Christmas food', items: ['Kapr', 'Vánočka', 'Cukroví', 'Salát'] },
+    { name: 'Czech fairy tales', items: ['Popelka', 'Pyšná princezna', 'S čerty nejsou žerty', 'Princezna ze mlejna'] },
+    { name: 'Christmas traditions', items: ['Lead pouring', 'Cutting an apple', 'Throwing a shoe', 'Walnut boats'] },
   ],
 }
 
@@ -33,7 +46,7 @@ export const schedule: Record<number, Game> = {
     answer: 'Christmas food',
     accept: ['food', 'dinner', 'meal', 'feast', 'treat', 'eat'],
   },
-  3: connectionsA,
+  3: connectionsUs,
   4: {
     type: 'songless',
     deezerId: 1091608002,
@@ -123,7 +136,7 @@ export const schedule: Record<number, Game> = {
     title: 'Praha den a noc',
     artist: 'Ca$hanova Bulhar',
   },
-  18: connectionsA,
+  18: connectionsChristmas,
   19: {
     type: 'photo',
     image: 'placeholders/gift.svg',
@@ -136,7 +149,7 @@ export const schedule: Record<number, Game> = {
     words: ['REINDEER', 'SQUIRREL', 'PENGUIN', 'HARE', 'FOX', 'OWL'],
   },
   21: { type: 'wordle', word: 'SANDY' },
-  22: connectionsB,
+  22: connectionsCzech,
   23: {
     type: 'songless',
     deezerId: 2420006465,
