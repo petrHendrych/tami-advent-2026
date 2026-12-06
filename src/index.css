@@ -73,7 +73,6 @@ button {
 
 /* ── Header & hero ───────────────────────────────────────── */
 
-.header,
 .main {
   position: relative;
   width: 100%;
@@ -83,31 +82,9 @@ button {
   padding-right: max(16px, env(safe-area-inset-right));
 }
 
-.header {
-  display: flex;
-  align-items: center;
-  padding-top: max(18px, env(safe-area-inset-top));
-  padding-bottom: 16px;
-  border-bottom: 1px solid rgba(217, 181, 108, 0.14);
-}
-
-.brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.28em;
-  text-transform: uppercase;
-}
-
-.brand svg {
-  color: var(--gold);
-}
-
 .hero {
   text-align: center;
-  padding: 40px 4px 32px;
+  padding: max(48px, calc(env(safe-area-inset-top) + 32px)) 4px 32px;
 }
 
 .eyebrow {
@@ -598,7 +575,6 @@ button {
 /* ── Larger screens ──────────────────────────────────────── */
 
 @media (min-width: 600px) {
-  .header,
   .main {
     padding-left: 28px;
     padding-right: 28px;

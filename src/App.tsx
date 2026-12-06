@@ -1,5 +1,5 @@
 import confetti from 'canvas-confetti'
-import { CalendarDays, Sparkles } from 'lucide-react'
+import { CalendarDays } from 'lucide-react'
 import { AnimatePresence, MotionConfig } from 'motion/react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { DoorCard } from './components/DoorCard'
@@ -71,12 +71,6 @@ export default function App() {
       <Snow />
       <div className="glow" aria-hidden />
 
-      <header className="header">
-        <span className="brand">
-          <Sparkles size={18} strokeWidth={1.25} />
-          {site.brand}
-        </span>
-      </header>
 
       <main className="main">
         <section className="hero">
