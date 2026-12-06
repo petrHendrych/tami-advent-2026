@@ -33,10 +33,14 @@ export type PinpointGame = {
 
 export type SonglessGame = {
   type: 'songless'
-  /** Deezer search used to find the preview, e.g. 'artist:"Wham!" track:"Last Christmas"'. */
-  deezerQuery: string
-  /** Or a fixed Deezer track id (more reliable once you know it). */
+  /**
+   * Deezer track id of the exact recording to play – the number in a deezer.com/track/… link.
+   * Most reliable; if left out, `deezerQuery` is searched and the top result is used.
+   */
   deezerId?: number
+  /** Deezer search used when there is no id, e.g. 'artist:"Wham!" track:"Last Christmas"'. */
+  deezerQuery: string
+  /** Correct answer. Any version or cover with this title counts as right. */
   title: string
   artist: string
 }

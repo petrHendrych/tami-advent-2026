@@ -1,14 +1,28 @@
 import { Pause, Play, SkipForward } from 'lucide-react'
 import { motion } from 'motion/react'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { songSuggestions } from './schedule'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { GameProps, SonglessGame } from './types'
 import { normalize } from './util'
 
 /** Seconds of the clip unlocked for each attempt. */
 const CLIPS = [1, 2, 4, 7, 11, 16]
 
-type DeezerTrack = { id: number; title: string; preview: string; artist: { name: string } }
+type DeezerTrack = {
+  id: number
+  title: string
+  preview: string
+  artist: { name: string }
+  album?: { cover_small?: string }
+}
+
+type Suggestion = { id: number; title: string; artist: string; cover?: string }
+type Guess = { label: string; right: boolean; skipped?: boolean }
+
+/** Title without version info: "Ak Nie Si Moja (Verzia '99)" → "ak nie si moja". */
+const titleKey = (title: string) =>
+  normalize(title.replace(/\s*[([].*?[)\]]/g, '').replace(/\s+-\s+.*$/, ''))
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
 
 /** Deezer does not allow normal browser requests from other sites, but it supports JSONP. */
 function deezer<T>(path: string): Promise<T> {
@@ -54,12 +68,14 @@ export function Songless({ game, onFinish }: GameProps<SonglessGame>) {
   const audioRef = useRef<HTMLAudioElement>(null)
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
   const [attempt, setAttempt] = useState(0)
-  const [guesses, setGuesses] = useState<string[]>([])
+  const [guesses, setGuesses] = useState<Guess[]>([])
   const [state, setState] = useState<'playing' | 'won' | 'lost'>('playing')
   const [isPlaying, setIsPlaying] = useState(false)
   const [progress, setProgress] = useState(0)
   const [query, setQuery] = useState('')
   const [reload, setReload] = useState(0)
+  const [suggestions, setSuggestions] = useState<Suggestion[]>([])
+  const [searching, setSearching] = useState(false)
   const raf = useRef(0)
 
   const over = state !== 'playing'
@@ -110,19 +126,22 @@ export function Songless({ game, onFinish }: GameProps<SonglessGame>) {
   }
 
   const answerLabel = `${game.title} – ${game.artist}`
-  const isCorrect = (g: string) => {
-    const n = normalize(g)
-    return n === normalize(answerLabel) || n === normalize(game.title) || n.startsWith(normalize(game.title) + ' ')
+  const answerKey = titleKey(game.title)
+
+  /** Any version or cover with the right title counts. Typed text may also add the artist. */
+  const isCorrectTitle = (title: string) => {
+    const k = titleKey(title)
+    return k === answerKey || k.startsWith(answerKey + ' ')
   }
 
-  const commit = (guess: string | null) => {
+  const commit = (guess: Guess | null) => {
     if (over) return
     stop()
     setQuery('')
-    const label = guess ?? 'Skipped'
-    const next = [...guesses, label]
+    setSuggestions([])
+    const next = [...guesses, guess ?? { label: 'Skipped', right: false, skipped: true }]
     setGuesses(next)
-    if (guess && isCorrect(guess)) {
+    if (guess?.right) {
       setState('won')
       onFinish({ won: true, detail: `Got it in ${CLIPS[attempt]} s` })
     } else if (attempt === CLIPS.length - 1) {
@@ -133,11 +152,40 @@ export function Songless({ game, onFinish }: GameProps<SonglessGame>) {
     }
   }
 
-  const suggestions = useMemo(() => {
-    const q = normalize(query)
-    if (q.length < 2) return []
-    return songSuggestions.filter((s) => normalize(s).includes(q) && !guesses.includes(s)).slice(0, 5)
-  }, [query, guesses])
+  const fromSuggestion = (s: Suggestion): Guess => ({ label: `${s.title} – ${s.artist}`, right: isCorrectTitle(s.title) })
+
+  // Live search in the Deezer catalogue while typing.
+  useEffect(() => {
+    const q = query.trim()
+    if (q.length < 2) {
+      setSuggestions([])
+      setSearching(false)
+      return
+    }
+    let cancelled = false
+    setSearching(true)
+    const timer = setTimeout(() => {
+      deezer<{ data: DeezerTrack[] }>(`/search?q=${encodeURIComponent(q)}&limit=15`)
+        .then((res) => {
+          if (cancelled) return
+          const seen = new Set<string>()
+          const list: Suggestion[] = []
+          for (const t of res.data ?? []) {
+            const key = normalize(`${t.title}|${t.artist.name}`)
+            if (seen.has(key)) continue
+            seen.add(key)
+            list.push({ id: t.id, title: t.title, artist: t.artist.name, cover: t.album?.cover_small })
+          }
+          setSuggestions(list.slice(0, 6))
+        })
+        .catch(() => !cancelled && setSuggestions([]))
+        .finally(() => !cancelled && setSearching(false))
+    }, 300)
+    return () => {
+      cancelled = true
+      clearTimeout(timer)
+    }
+  }, [query])
 
   return (
     <div className="songless">
@@ -190,17 +238,36 @@ export function Songless({ game, onFinish }: GameProps<SonglessGame>) {
             className="answer-form"
             onSubmit={(e) => {
               e.preventDefault()
-              if (query.trim()) commit(suggestions[0] ?? query.trim())
+              const text = query.trim()
+              if (!text) return
+              commit(suggestions[0] ? fromSuggestion(suggestions[0]) : { label: text, right: isCorrectTitle(text) })
             }}
           >
-            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Song title or artist" autoComplete="off" enterKeyHint="send" />
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search for a song or artist"
+              autoComplete="off"
+              autoCorrect="off"
+              spellCheck={false}
+              enterKeyHint="search"
+            />
           </form>
+          {searching && suggestions.length === 0 && <p className="songless__status">Searching…</p>}
           {suggestions.length > 0 && (
             <ul className="songless__suggest">
               {suggestions.map((s) => (
-                <li key={s}>
-                  <button type="button" onClick={() => commit(s)}>
-                    {s}
+                <li key={s.id}>
+                  <button type="button" onClick={() => commit(fromSuggestion(s))}>
+                    {s.cover ? (
+                      <img src={s.cover} alt="" loading="lazy" onError={(e) => (e.currentTarget.style.visibility = 'hidden')} />
+                    ) : (
+                      <span className="songless__nocover" />
+                    )}
+                    <span>
+                      <strong>{s.title}</strong>
+                      <small>{s.artist}</small>
+                    </span>
                   </button>
                 </li>
               ))}
@@ -218,10 +285,9 @@ export function Songless({ game, onFinish }: GameProps<SonglessGame>) {
       <ol className="songless__guesses">
         {Array.from({ length: 6 }, (_, i) => {
           const g = guesses[i]
-          const right = g && isCorrect(g)
           return (
-            <li key={i} className={g ? (right ? 'is-right' : g === 'Skipped' ? 'is-skip' : 'is-wrong') : ''}>
-              {g ?? ''}
+            <li key={i} className={g ? (g.right ? 'is-right' : g.skipped ? 'is-skip' : 'is-wrong') : ''}>
+              {g?.label ?? ''}
             </li>
           )
         })}

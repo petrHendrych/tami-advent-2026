@@ -1,4 +1,4 @@
-import type { ConnectionsGame, Game, SonglessGame } from './types'
+import type { ConnectionsGame, Game } from './types'
 
 // ─────────────────────────────────────────────────────────────
 // The mini game of every day. ALL PUZZLES BELOW ARE PLACEHOLDERS –
@@ -25,32 +25,6 @@ const connectionsB: ConnectionsGame = {
   ],
 }
 
-/**
- * Songs offered as suggestions while guessing in the song game ("Title – Artist").
- * Each day's answer is added automatically; the rest are decoys, so add plenty
- * (songs you both know) – with few songs it's too easy to guess by elimination.
- */
-const songPool = [
-  'Last Christmas – Wham!',
-  'All I Want for Christmas Is You – Mariah Carey',
-  'Půlnoční – Václav Neckář',
-  "It's Beginning to Look a Lot Like Christmas – Michael Bublé",
-  'Jingle Bell Rock – Bobby Helms',
-  'Let It Snow! – Dean Martin',
-  'Feliz Navidad – José Feliciano',
-  'Santa Tell Me – Ariana Grande',
-  'Rockin’ Around the Christmas Tree – Brenda Lee',
-  'Driving Home for Christmas – Chris Rea',
-  'Happy Xmas (War Is Over) – John Lennon',
-  'Underneath the Tree – Kelly Clarkson',
-  'Mistletoe – Justin Bieber',
-  'Do They Know It’s Christmas? – Band Aid',
-  'Snowman – Sia',
-  'Holly Jolly Christmas – Michael Bublé',
-  'Wonderful Christmastime – Paul McCartney',
-  'Fairytale of New York – The Pogues',
-]
-
 export const schedule: Record<number, Game> = {
   1: { type: 'wordle', word: 'GIFTS' },
   2: {
@@ -61,6 +35,7 @@ export const schedule: Record<number, Game> = {
   },
   3: {
     type: 'songless',
+    deezerId: 1036586,
     deezerQuery: 'artist:"Wham!" track:"Last Christmas"',
     title: 'Last Christmas',
     artist: 'Wham!',
@@ -170,16 +145,6 @@ export const schedule: Record<number, Game> = {
     message: 'Your final message goes here ♥',
   },
 }
-
-/** Suggestions for the song game: the pool above plus every day's answer. */
-export const songSuggestions = Array.from(
-  new Set([
-    ...songPool,
-    ...Object.values(schedule)
-      .filter((g): g is SonglessGame => g.type === 'songless')
-      .map((g) => `${g.title} – ${g.artist}`),
-  ]),
-)
 
 export const gameInfo: Record<Game['type'], { name: string; how: string }> = {
   wordle: { name: 'Word Guess', how: 'Guess the word in 6 tries. Green = right spot, gold = in the word but somewhere else.' },
