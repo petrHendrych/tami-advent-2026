@@ -1,8 +1,10 @@
-import { X } from 'lucide-react'
+import { Check, Gamepad2, X } from 'lucide-react'
 import { motion } from 'motion/react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { days, site } from '../content'
 import { DayIcon, dayTone } from '../design'
+import { gameInfo, schedule } from '../games/schedule'
+import type { GameResult } from '../games/types'
 import { flyTransition } from '../motion'
 import { DoorFace } from './DoorCard'
 import { ScratchLayer } from './ScratchLayer'
@@ -12,16 +14,23 @@ type Props = {
   alreadyOpened: boolean
   onRevealed: (day: number) => void
   onClose: () => void
+  gameOpen: boolean
+  gameResult?: GameResult
+  onPlay: (day: number) => void
 }
 
-export function RevealModal({ day, alreadyOpened, onRevealed, onClose }: Props) {
+export function RevealModal({ day, alreadyOpened, onRevealed, onClose, gameOpen, gameResult, onPlay }: Props) {
   const [ready, setReady] = useState(false)
   const [revealed, setRevealed] = useState(alreadyOpened)
   const content = days[day - 1]
+  const game = schedule[day]
+  // After the game sheet closes, the button background flies back dark and turns gold again.
+  const returning = useRef(false)
+  if (gameOpen) returning.current = true
 
   // Escape to close, lock page scroll while open.
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && !gameOpen && onClose()
     window.addEventListener('keydown', onKey)
     const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
@@ -29,10 +38,10 @@ export function RevealModal({ day, alreadyOpened, onRevealed, onClose }: Props) 
       window.removeEventListener('keydown', onKey)
       document.body.style.overflow = prev
     }
-  }, [onClose])
+  }, [onClose, gameOpen])
 
   return (
-    <div className="modal" role="dialog" aria-modal="true" aria-label={`${site.month} ${day}`}>
+    <div className="modal" role="dialog" aria-modal="true" aria-label={site.date(day)}>
       <motion.div
         className="modal__backdrop"
         onClick={onClose}
@@ -67,10 +76,33 @@ export function RevealModal({ day, alreadyOpened, onRevealed, onClose }: Props) 
               <DayIcon day={day} size={30} />
             </span>
             <span className="reveal__date">
-              {site.month} {day}
+              {site.date(day)}
             </span>
             <h2 className="reveal__title">{content.title}</h2>
             <p className="reveal__text">{content.text}</p>
+            {game && revealed && (
+              <motion.div
+                className="play-btn"
+                initial={alreadyOpened ? false : { opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.5 }}
+              >
+                {!gameOpen && (
+                  <motion.span
+                    layoutId={`game-${day}`}
+                    className="play-btn__bg"
+                    transition={flyTransition}
+                    initial={returning.current ? { backgroundColor: '#102219' } : false}
+                    animate={{ backgroundColor: '#d9b56c' }}
+                    style={{ borderRadius: 22 }}
+                  />
+                )}
+                <button type="button" onClick={() => onPlay(day)}>
+                  {gameResult ? <Check size={18} /> : <Gamepad2 size={18} />}
+                  {gameResult ? `${gameInfo[game.type].name} – hotovo` : `Zahrát: ${gameInfo[game.type].name}`}
+                </button>
+              </motion.div>
+            )}
           </div>
 
           {!alreadyOpened && (

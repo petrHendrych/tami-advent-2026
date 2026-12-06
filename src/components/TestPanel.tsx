@@ -15,33 +15,33 @@ export function TestPanel({ testDay, setTestDay, onReset }: Props) {
       {open && (
         <div className="test__body">
           <label>
-            Pretend today is
+            Dnešní datum
             <select
               value={testDay === null ? 'real' : String(testDay)}
               onChange={(e) => setTestDay(e.target.value === 'real' ? null : Number(e.target.value))}
             >
-              <option value="real">Real date</option>
-              <option value="0">Nov 30 (all locked)</option>
+              <option value="real">Skutečné datum</option>
+              <option value="0">30. 11. (vše zamčené)</option>
               {Array.from({ length: 24 }, (_, i) => (
                 <option key={i + 1} value={i + 1}>
-                  Dec {i + 1}
+                  {i + 1}. 12.
                 </option>
               ))}
-              <option value="25">Dec 25 (all unlocked)</option>
+              <option value="25">25. 12. (vše odemčené)</option>
             </select>
           </label>
           <button
             type="button"
             onClick={() => {
-              if (confirm('Forget all opened cards?')) onReset()
+              if (confirm('Zapomenout otevřená okénka a výsledky her?')) onReset()
             }}
           >
-            Reset opened cards
+            Resetovat postup
           </button>
         </div>
       )}
       <button type="button" className="test__toggle" onClick={() => setOpen((o) => !o)}>
-        {open ? 'Close' : 'Test'}
+        {open ? 'Zavřít' : 'Test'}
       </button>
     </div>
   )

@@ -1,0 +1,231 @@
+import { Pause, Play, SkipForward } from 'lucide-react'
+import { motion } from 'motion/react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { songPool } from './schedule'
+import type { GameProps, SonglessGame } from './types'
+import { normalize } from './util'
+
+/** Seconds of the clip unlocked for each attempt. */
+const CLIPS = [1, 2, 4, 7, 11, 16]
+
+type DeezerTrack = { id: number; title: string; preview: string; artist: { name: string } }
+
+/** Deezer does not allow normal browser requests from other sites, but it supports JSONP. */
+function deezer<T>(path: string): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const cb = `__deezer_${Math.random().toString(36).slice(2)}`
+    const script = document.createElement('script')
+    const w = window as unknown as Record<string, unknown>
+    const cleanup = () => {
+      clearTimeout(timer)
+      delete w[cb]
+      script.remove()
+    }
+    const timer = setTimeout(() => {
+      cleanup()
+      reject(new Error('timeout'))
+    }, 10000)
+    w[cb] = (data: T & { error?: unknown }) => {
+      cleanup()
+      if (data && data.error) reject(new Error('deezer error'))
+      else resolve(data)
+    }
+    script.onerror = () => {
+      cleanup()
+      reject(new Error('network'))
+    }
+    script.src = `https://api.deezer.com${path}${path.includes('?') ? '&' : '?'}output=jsonp&callback=${cb}`
+    document.head.appendChild(script)
+  })
+}
+
+async function findPreview(game: SonglessGame): Promise<string> {
+  if (game.deezerId) {
+    const t = await deezer<DeezerTrack>(`/track/${game.deezerId}`)
+    if (t.preview) return t.preview
+  }
+  const res = await deezer<{ data: DeezerTrack[] }>(`/search?q=${encodeURIComponent(game.deezerQuery)}&limit=10`)
+  const track = res.data?.find((t) => t.preview)
+  if (!track) throw new Error('not found')
+  return track.preview
+}
+
+export function Songless({ game, onFinish }: GameProps<SonglessGame>) {
+  const audioRef = useRef<HTMLAudioElement>(null)
+  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
+  const [attempt, setAttempt] = useState(0)
+  const [guesses, setGuesses] = useState<string[]>([])
+  const [state, setState] = useState<'playing' | 'won' | 'lost'>('playing')
+  const [isPlaying, setIsPlaying] = useState(false)
+  const [progress, setProgress] = useState(0)
+  const [query, setQuery] = useState('')
+  const [reload, setReload] = useState(0)
+  const raf = useRef(0)
+
+  const over = state !== 'playing'
+  const limit = over ? 30 : CLIPS[attempt]
+
+  useEffect(() => {
+    let cancelled = false
+    setStatus('loading')
+    findPreview(game)
+      .then((url) => {
+        if (cancelled || !audioRef.current) return
+        audioRef.current.src = url
+        audioRef.current.load()
+        setStatus('ready')
+      })
+      .catch(() => !cancelled && setStatus('error'))
+    return () => {
+      cancelled = true
+    }
+  }, [game, reload])
+
+  const stop = useCallback(() => {
+    cancelAnimationFrame(raf.current)
+    audioRef.current?.pause()
+    setIsPlaying(false)
+  }, [])
+
+  useEffect(() => stop, [stop])
+
+  const play = () => {
+    const audio = audioRef.current
+    if (!audio || status !== 'ready') return
+    if (isPlaying) return stop()
+    audio.currentTime = 0
+    audio.play().catch(() => setIsPlaying(false))
+    setIsPlaying(true)
+    const tick = () => {
+      const t = audio.currentTime
+      setProgress(t)
+      if (t >= limit || audio.ended) {
+        stop()
+        setProgress(0)
+        return
+      }
+      raf.current = requestAnimationFrame(tick)
+    }
+    raf.current = requestAnimationFrame(tick)
+  }
+
+  const answerLabel = `${game.title} – ${game.artist}`
+  const isCorrect = (g: string) => {
+    const n = normalize(g)
+    return n === normalize(answerLabel) || n === normalize(game.title) || n.startsWith(normalize(game.title) + ' ')
+  }
+
+  const commit = (guess: string | null) => {
+    if (over) return
+    stop()
+    setQuery('')
+    const label = guess ?? 'Přeskočeno'
+    const next = [...guesses, label]
+    setGuesses(next)
+    if (guess && isCorrect(guess)) {
+      setState('won')
+      onFinish({ won: true, detail: `Poznáno po ${CLIPS[attempt]} s` })
+    } else if (attempt === CLIPS.length - 1) {
+      setState('lost')
+      onFinish({ won: false, detail: `Byla to ${answerLabel}` })
+    } else {
+      setAttempt((a) => a + 1)
+    }
+  }
+
+  const suggestions = useMemo(() => {
+    const q = normalize(query)
+    if (q.length < 2) return []
+    return songPool.filter((s) => normalize(s).includes(q) && !guesses.includes(s)).slice(0, 5)
+  }, [query, guesses])
+
+  return (
+    <div className="songless">
+      <audio ref={audioRef} preload="auto" playsInline />
+
+      <div className="songless__player">
+        <div className="songless__bar">
+          {CLIPS.map((c, i) => (
+            <span
+              key={i}
+              className={`songless__seg ${i <= attempt || over ? 'is-open' : ''}`}
+              style={{ flexGrow: c - (CLIPS[i - 1] ?? 0) }}
+            />
+          ))}
+          <motion.span className="songless__fill" animate={{ width: `${(Math.min(progress, 16) / 16) * 100}%` }} transition={{ duration: 0.05 }} />
+        </div>
+        <div className="songless__controls">
+          <span className="songless__time">{over ? 'Celý úryvek' : `${limit} s`}</span>
+          <motion.button
+            type="button"
+            className="songless__play"
+            onClick={play}
+            disabled={status !== 'ready'}
+            whileTap={{ scale: 0.92 }}
+            aria-label={isPlaying ? 'Zastavit' : 'Přehrát'}
+          >
+            {isPlaying ? <Pause size={28} /> : <Play size={28} style={{ marginLeft: 3 }} />}
+          </motion.button>
+          <span className="songless__time">{attempt + 1} / 6</span>
+        </div>
+        {status === 'loading' && <p className="songless__status">Načítám písničku…</p>}
+        {status === 'error' && (
+          <p className="songless__status">
+            Písničku se nepodařilo načíst.{' '}
+            <button type="button" className="link" onClick={() => setReload((r) => r + 1)}>
+              Zkusit znovu
+            </button>
+          </p>
+        )}
+      </div>
+
+      {over ? (
+        <motion.div className="songless__answer" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
+          <strong>{game.title}</strong>
+          <span>{game.artist}</span>
+        </motion.div>
+      ) : (
+        <div className="songless__guess">
+          <form
+            className="answer-form"
+            onSubmit={(e) => {
+              e.preventDefault()
+              if (query.trim()) commit(suggestions[0] ?? query.trim())
+            }}
+          >
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Název písničky nebo interpret" autoComplete="off" enterKeyHint="send" />
+          </form>
+          {suggestions.length > 0 && (
+            <ul className="songless__suggest">
+              {suggestions.map((s) => (
+                <li key={s}>
+                  <button type="button" onClick={() => commit(s)}>
+                    {s}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <div className="game-actions">
+            <button type="button" className="btn btn--ghost" onClick={() => commit(null)}>
+              <SkipForward size={16} />{' '}
+              {attempt === CLIPS.length - 1 ? 'Vzdát se' : `Přeskočit (+${CLIPS[attempt + 1] - CLIPS[attempt]} s)`}
+            </button>
+          </div>
+        </div>
+      )}
+
+      <ol className="songless__guesses">
+        {Array.from({ length: 6 }, (_, i) => {
+          const g = guesses[i]
+          const right = g && isCorrect(g)
+          return (
+            <li key={i} className={g ? (right ? 'is-right' : g === 'Přeskočeno' ? 'is-skip' : 'is-wrong') : ''}>
+              {g ?? ''}
+            </li>
+          )
+        })}
+      </ol>
+    </div>
+  )
+}

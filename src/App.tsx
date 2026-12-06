@@ -5,6 +5,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { DoorCard } from './components/DoorCard'
 import { RevealModal } from './components/RevealModal'
 import { Snow } from './components/Snow'
+import { GameModal } from './games/GameModal'
+import { useGameResults } from './games/results'
 import { TestPanel } from './components/TestPanel'
 import { site } from './content'
 import { isTestMode, isToday, isUnlocked, useNow, useOpenedDays, useTestDay } from './state'
@@ -25,6 +27,8 @@ export default function App() {
   const [testDay, setTestDay] = useTestDay()
   const now = useNow(testDay)
   const [active, setActive] = useState<Active | null>(null)
+  const [gameDay, setGameDay] = useState<number | null>(null)
+  const games = useGameResults()
   const [toast, setToast] = useState<string | null>(null)
   const toastTimer = useRef<number>(0)
   const [intro, setIntro] = useState(true)
@@ -52,6 +56,7 @@ export default function App() {
   )
 
   const onClose = useCallback(() => setActive(null), [])
+  const onGameClose = useCallback(() => setGameDay(null), [])
 
   const onRevealed = useCallback(
     (day: number) => {
@@ -127,7 +132,16 @@ export default function App() {
             alreadyOpened={active.alreadyOpened}
             onRevealed={onRevealed}
             onClose={onClose}
+            gameOpen={gameDay === active.day}
+            gameResult={games.results[active.day]}
+            onPlay={setGameDay}
           />
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {gameDay !== null && (
+          <GameModal key={gameDay} day={gameDay} previous={games.results[gameDay]} onFinish={games.save} onClose={onGameClose} />
         )}
       </AnimatePresence>
 
@@ -135,7 +149,14 @@ export default function App() {
         {toast}
       </div>
 
-      {isTestMode && <TestPanel testDay={testDay} setTestDay={setTestDay} onReset={reset} />}
+      {isTestMode && <TestPanel
+          testDay={testDay}
+          setTestDay={setTestDay}
+          onReset={() => {
+            reset()
+            games.reset()
+          }}
+        />}
     </MotionConfig>
   )
 }

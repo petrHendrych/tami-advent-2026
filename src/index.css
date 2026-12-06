@@ -9,7 +9,7 @@
   --gold-soft: rgba(217, 181, 108, 0.45);
   --cream: #f3ead6;
   --cream-dim: rgba(243, 234, 214, 0.72);
-  --serif: 'Cormorant Garamond', Georgia, serif;
+  --serif: 'EB Garamond', Georgia, serif;
   --sans: Jost, system-ui, sans-serif;
   --radius: 6px;
 
@@ -122,7 +122,7 @@ button {
 .title {
   margin: 0;
   font-family: var(--serif);
-  font-weight: 500;
+  font-weight: 400;
   font-size: clamp(42px, 12vw, 92px);
   line-height: 0.98;
   letter-spacing: -0.01em;
@@ -240,7 +240,7 @@ button {
 .door__num {
   margin-top: 3cqw;
   font-family: var(--serif);
-  font-weight: 500;
+  font-weight: 400;
   font-size: 33cqw;
   line-height: 1;
   font-variant-numeric: oldstyle-nums;
@@ -465,7 +465,7 @@ button {
 .reveal__title {
   margin: 10px 0 0;
   font-family: var(--serif);
-  font-weight: 500;
+  font-weight: 400;
   font-size: clamp(28px, 9cqw, 40px);
   line-height: 1.05;
 }

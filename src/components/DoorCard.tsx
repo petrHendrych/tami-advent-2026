@@ -58,7 +58,7 @@ export function DoorCard({ day, unlocked, opened, today, onOpen, onLocked, intro
       whileTap={{ scale: 0.96 }}
       onLayoutAnimationStart={() => setFlying(true)}
       onLayoutAnimationComplete={() => setFlying(false)}
-      aria-label={`${site.month} ${day}${unlocked ? (opened ? ', opened' : '') : ', locked'}`}
+      aria-label={`${site.date(day)}${unlocked ? (opened ? ', otevřeno' : '') : ', zamčeno'}`}
       onClick={() => {
         if (unlocked) {
           onOpen(day)
