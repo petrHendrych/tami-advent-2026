@@ -59,6 +59,7 @@ export const schedule: Record<number, Game> = {
     deezerQuery: 'artist:"Jana Kirschner" track:"Modra"',
     title: 'Modra',
     artist: 'Jana Kirschner',
+    requireArtist: true,
   },
   8: { type: 'wordle', word: 'ANGEL' },
   9: {

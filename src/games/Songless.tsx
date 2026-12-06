@@ -128,10 +128,20 @@ export function Songless({ game, onFinish }: GameProps<SonglessGame>) {
   const answerLabel = `${game.title} – ${game.artist}`
   const answerKey = titleKey(game.title)
 
-  /** Any version or cover with the right title counts. Typed text may also add the artist. */
-  const isCorrectTitle = (title: string) => {
+  const artistKey = normalize(game.artist)
+
+  /**
+   * A picked song counts if its title matches (bracketed extras like "(Live)" are ignored), by any artist –
+   * or only by the answer's artist with `requireArtist`. Longer titles ("Modra live") count only from the same artist.
+   * Typed text counts if it starts with the title (it may add the artist, which `requireArtist` then needs).
+   */
+  const isCorrect = (title: string, artist?: string) => {
     const k = titleKey(title)
-    return k === answerKey || k.startsWith(answerKey + ' ')
+    const exact = k === answerKey
+    const prefix = k.startsWith(answerKey + ' ')
+    if (artist === undefined) return (exact || prefix) && (!game.requireArtist || normalize(title).includes(artistKey))
+    const sameArtist = normalize(artist).includes(artistKey)
+    return game.requireArtist ? (exact || prefix) && sameArtist : exact || (prefix && sameArtist)
   }
 
   const commit = (guess: Guess | null) => {
@@ -152,7 +162,7 @@ export function Songless({ game, onFinish }: GameProps<SonglessGame>) {
     }
   }
 
-  const fromSuggestion = (s: Suggestion): Guess => ({ label: `${s.title} – ${s.artist}`, right: isCorrectTitle(s.title) })
+  const fromSuggestion = (s: Suggestion): Guess => ({ label: `${s.title} – ${s.artist}`, right: isCorrect(s.title, s.artist) })
 
   // Live search in the Deezer catalogue while typing.
   useEffect(() => {
@@ -240,7 +250,7 @@ export function Songless({ game, onFinish }: GameProps<SonglessGame>) {
               e.preventDefault()
               const text = query.trim()
               if (!text) return
-              commit(suggestions[0] ? fromSuggestion(suggestions[0]) : { label: text, right: isCorrectTitle(text) })
+              commit(suggestions[0] ? fromSuggestion(suggestions[0]) : { label: text, right: isCorrect(text) })
             }}
           >
             <input

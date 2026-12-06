@@ -40,9 +40,11 @@ export type SonglessGame = {
   deezerId?: number
   /** Deezer search used when there is no id, e.g. 'artist:"Wham!" track:"Last Christmas"'. */
   deezerQuery: string
-  /** Correct answer. Any version or cover with this title counts as right. */
+  /** Correct answer. Any version or cover with this title counts as right... */
   title: string
   artist: string
+  /** ...unless this is true: then only songs by this artist count (for common titles). */
+  requireArtist?: boolean
 }
 
 export type PhotoGame = {
