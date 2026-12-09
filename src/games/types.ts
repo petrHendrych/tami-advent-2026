@@ -49,6 +49,8 @@ export type Song = {
   artist: string
   /** ...unless this is true: then only songs by this artist count (for common titles). */
   requireArtist?: boolean
+  /** Shown as the artist once the round is over, e.g. with featured artists. Defaults to `artist`. */
+  credit?: string
 }
 
 /** A round of a multi-song day, e.g. { label: 'Czech', ...song }. */

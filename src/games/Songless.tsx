@@ -105,7 +105,7 @@ export function Songless({ game, onFinish }: GameProps<SonglessGame>) {
       onFinish(
         save.state === 'won'
           ? { won: true, detail: `Got it in ${CLIPS[save.attempt]} s` }
-          : { won: false, detail: `It was ${s.title} – ${s.artist}` },
+          : { won: false, detail: `It was ${s.title} – ${s.credit ?? s.artist}` },
       )
     } else {
       const wins = next.filter((s) => s.state === 'won').length
@@ -349,7 +349,7 @@ function SongRound({ song, save, onChange, next }: RoundProps) {
       {over ? (
         <motion.div className="songless__answer" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
           <strong>{song.title}</strong>
-          <span>{song.artist}</span>
+          <span>{song.credit ?? song.artist}</span>
           {next && (
             <button type="button" className="btn songless__next" onClick={next.go}>
               Next: {next.label} <ArrowRight size={16} />
