@@ -127,7 +127,7 @@ export default function App() {
             onRevealed={onRevealed}
             onClose={onClose}
             gameOpen={gameDay === active.day}
-            gameResult={games.results[active.day]}
+            gameResult={games.resultFor(active.day)}
             onPlay={setGameDay}
           />
         )}
@@ -135,7 +135,7 @@ export default function App() {
 
       <AnimatePresence>
         {gameDay !== null && (
-          <GameModal key={gameDay} day={gameDay} previous={games.results[gameDay]} onFinish={games.save} onClose={onGameClose} />
+          <GameModal key={gameDay} day={gameDay} previous={games.resultFor(gameDay)} onFinish={games.save} onClose={onGameClose} />
         )}
       </AnimatePresence>
 

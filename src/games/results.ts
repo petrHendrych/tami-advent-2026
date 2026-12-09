@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { YEAR } from '../content'
+import { vault } from '../vault'
 import type { GameResult } from './types'
 
 const KEY = `tami-advent-${YEAR}:games`
@@ -24,5 +25,17 @@ export function useGameResults() {
 
   const reset = useCallback(() => setResults({}), [])
 
-  return { results, save, reset }
+  // A result only counts for the game as it is now: when a song day was extended to several
+  // rounds after it was played, it opens fresh again.
+  const resultFor = useCallback(
+    (day: number): GameResult | undefined => {
+      const r = results[day]
+      const game = vault.schedule[day]
+      if (r && game?.type === 'songless' && (game.rounds?.length ?? 1) !== (r.rounds ?? 1)) return undefined
+      return r
+    },
+    [results],
+  )
+
+  return { results, resultFor, save, reset }
 }

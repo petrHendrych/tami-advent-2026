@@ -1,7 +1,7 @@
-import { Pause, Play, SkipForward } from 'lucide-react'
-import { motion } from 'motion/react'
-import { useCallback, useEffect, useRef, useState } from 'react'
-import type { GameProps, SonglessGame } from './types'
+import { ArrowRight, Check, Pause, Play, SkipForward, X } from 'lucide-react'
+import { AnimatePresence, motion } from 'motion/react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import type { GameProps, Song, SonglessGame, SongRound as SongRoundDef } from './types'
 import { normalize } from './util'
 
 /** Seconds of the clip unlocked for each attempt. */
@@ -17,6 +17,9 @@ type DeezerTrack = {
 
 type Suggestion = { id: number; title: string; artist: string; cover?: string }
 type Guess = { label: string; right: boolean; skipped?: boolean }
+/** Progress of one round; kept by the parent so switching tabs doesn't lose it. */
+type RoundSave = { attempt: number; guesses: Guess[]; state: 'playing' | 'won' | 'lost' }
+const fresh = (): RoundSave => ({ attempt: 0, guesses: [], state: 'playing' })
 
 /** Title without version info: "Ak Nie Si Moja (Verzia '99)" → "ak nie si moja". */
 const titleKey = (title: string) =>
@@ -53,23 +56,132 @@ function deezer<T>(path: string): Promise<T> {
   })
 }
 
-async function findPreview(game: SonglessGame): Promise<string> {
-  if (game.deezerId) {
-    const t = await deezer<DeezerTrack>(`/track/${game.deezerId}`)
-    if (t.preview) return t.preview
+/** Preview links are looked up once per song (and prefetched for all rounds). */
+const previews = new Map<string, Promise<string>>()
+
+function findPreview(song: Song): Promise<string> {
+  const key = song.deezerId ? `id:${song.deezerId}` : `q:${song.deezerQuery}`
+  let p = previews.get(key)
+  if (!p) {
+    p = (async () => {
+      if (song.deezerId) {
+        const t = await deezer<DeezerTrack>(`/track/${song.deezerId}`)
+        if (t.preview) return t.preview
+      }
+      const res = await deezer<{ data: DeezerTrack[] }>(`/search?q=${encodeURIComponent(song.deezerQuery)}&limit=10`)
+      const track = res.data?.find((t) => t.preview)
+      if (!track) throw new Error('not found')
+      return track.preview
+    })()
+    p.catch(() => previews.delete(key))
+    previews.set(key, p)
   }
-  const res = await deezer<{ data: DeezerTrack[] }>(`/search?q=${encodeURIComponent(game.deezerQuery)}&limit=10`)
-  const track = res.data?.find((t) => t.preview)
-  if (!track) throw new Error('not found')
-  return track.preview
+  return p
 }
 
 export function Songless({ game, onFinish }: GameProps<SonglessGame>) {
+  const rounds: SongRoundDef[] = useMemo(() => game.rounds ?? [{ ...game, label: '' }], [game])
+  const multi = rounds.length > 1
+  const [saves, setSaves] = useState<RoundSave[]>(() => rounds.map(fresh))
+  const [index, setIndex] = useState(0)
+  const [dir, setDir] = useState(1)
+
+  useEffect(() => {
+    rounds.forEach((r) => findPreview(r).catch(() => {}))
+  }, [rounds])
+
+  const go = (i: number) => {
+    if (i === index) return
+    setDir(i > index ? 1 : -1)
+    setIndex(i)
+  }
+
+  const update = (i: number, save: RoundSave) => {
+    const next = saves.map((s, j) => (j === i ? save : s))
+    setSaves(next)
+    if (save.state === 'playing' || next.some((s) => s.state === 'playing')) return
+    if (!multi) {
+      const s = rounds[0]
+      onFinish(
+        save.state === 'won'
+          ? { won: true, detail: `Got it in ${CLIPS[save.attempt]} s` }
+          : { won: false, detail: `It was ${s.title} – ${s.artist}` },
+      )
+    } else {
+      const wins = next.filter((s) => s.state === 'won').length
+      onFinish({ won: wins > 0, detail: `${wins} of ${rounds.length} songs guessed`, rounds: rounds.length })
+    }
+  }
+
+  // After a round: offer the next one that is still open, looking forward first.
+  const nextOpen = [...rounds.keys()].map((k) => (index + 1 + k) % rounds.length).find((i) => saves[i].state === 'playing')
+
+  return (
+    <div className="songless">
+      {multi && (
+        <nav className="rounds" role="tablist" aria-label="Rounds">
+          {rounds.map((r, i) => {
+            const st = saves[i].state
+            return (
+              <button
+                key={i}
+                type="button"
+                role="tab"
+                aria-selected={i === index}
+                className={`rounds__tab${i === index ? ' is-active' : ''}`}
+                onClick={() => go(i)}
+              >
+                {i === index && (
+                  <motion.span layoutId="songless-round" className="rounds__pill" transition={{ type: 'spring', stiffness: 420, damping: 36 }} />
+                )}
+                <span className={`rounds__mark is-${st}`}>
+                  {st === 'won' ? <Check size={12} strokeWidth={3} /> : st === 'lost' ? <X size={12} strokeWidth={3} /> : i + 1}
+                </span>
+                <span className="rounds__label">{r.label}</span>
+              </button>
+            )
+          })}
+        </nav>
+      )}
+
+      <AnimatePresence mode="wait" initial={false} custom={dir}>
+        <motion.div
+          key={index}
+          custom={dir}
+          variants={{
+            enter: (d: number) => ({ x: d * 48, opacity: 0 }),
+            center: { x: 0, opacity: 1 },
+            exit: (d: number) => ({ x: d * -48, opacity: 0 }),
+          }}
+          initial="enter"
+          animate="center"
+          exit="exit"
+          transition={{ duration: 0.2, ease: 'easeOut' }}
+        >
+          <SongRound
+            song={rounds[index]}
+            save={saves[index]}
+            onChange={(s) => update(index, s)}
+            next={multi && nextOpen !== undefined ? { label: rounds[nextOpen].label, go: () => go(nextOpen) } : undefined}
+          />
+        </motion.div>
+      </AnimatePresence>
+    </div>
+  )
+}
+
+type RoundProps = {
+  song: Song
+  save: RoundSave
+  onChange: (save: RoundSave) => void
+  /** Shown once this round is over and another one is still open. */
+  next?: { label: string; go: () => void }
+}
+
+function SongRound({ song, save, onChange, next }: RoundProps) {
   const audioRef = useRef<HTMLAudioElement>(null)
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
-  const [attempt, setAttempt] = useState(0)
-  const [guesses, setGuesses] = useState<Guess[]>([])
-  const [state, setState] = useState<'playing' | 'won' | 'lost'>('playing')
+  const { attempt, guesses, state } = save
   const [isPlaying, setIsPlaying] = useState(false)
   const [progress, setProgress] = useState(0)
   const [query, setQuery] = useState('')
@@ -84,7 +196,7 @@ export function Songless({ game, onFinish }: GameProps<SonglessGame>) {
   useEffect(() => {
     let cancelled = false
     setStatus('loading')
-    findPreview(game)
+    findPreview(song)
       .then((url) => {
         if (cancelled || !audioRef.current) return
         audioRef.current.src = url
@@ -95,7 +207,7 @@ export function Songless({ game, onFinish }: GameProps<SonglessGame>) {
     return () => {
       cancelled = true
     }
-  }, [game, reload])
+  }, [song, reload])
 
   const stop = useCallback(() => {
     cancelAnimationFrame(raf.current)
@@ -103,7 +215,13 @@ export function Songless({ game, onFinish }: GameProps<SonglessGame>) {
     setIsPlaying(false)
   }, [])
 
-  useEffect(() => stop, [stop])
+  useEffect(() => {
+    const audio = audioRef.current
+    return () => {
+      cancelAnimationFrame(raf.current)
+      audio?.pause()
+    }
+  }, [])
 
   const play = () => {
     const audio = audioRef.current
@@ -125,10 +243,8 @@ export function Songless({ game, onFinish }: GameProps<SonglessGame>) {
     raf.current = requestAnimationFrame(tick)
   }
 
-  const answerLabel = `${game.title} – ${game.artist}`
-  const answerKey = titleKey(game.title)
-
-  const artistKey = normalize(game.artist)
+  const answerKey = titleKey(song.title)
+  const artistKey = normalize(song.artist)
 
   /**
    * A picked song counts if its title matches (bracketed extras like "(Live)" are ignored), by any artist –
@@ -139,9 +255,9 @@ export function Songless({ game, onFinish }: GameProps<SonglessGame>) {
     const k = titleKey(title)
     const exact = k === answerKey
     const prefix = k.startsWith(answerKey + ' ')
-    if (artist === undefined) return (exact || prefix) && (!game.requireArtist || normalize(title).includes(artistKey))
+    if (artist === undefined) return (exact || prefix) && (!song.requireArtist || normalize(title).includes(artistKey))
     const sameArtist = normalize(artist).includes(artistKey)
-    return game.requireArtist ? (exact || prefix) && sameArtist : exact || (prefix && sameArtist)
+    return song.requireArtist ? (exact || prefix) && sameArtist : exact || (prefix && sameArtist)
   }
 
   const commit = (guess: Guess | null) => {
@@ -149,17 +265,10 @@ export function Songless({ game, onFinish }: GameProps<SonglessGame>) {
     stop()
     setQuery('')
     setSuggestions([])
-    const next = [...guesses, guess ?? { label: 'Skipped', right: false, skipped: true }]
-    setGuesses(next)
-    if (guess?.right) {
-      setState('won')
-      onFinish({ won: true, detail: `Got it in ${CLIPS[attempt]} s` })
-    } else if (attempt === CLIPS.length - 1) {
-      setState('lost')
-      onFinish({ won: false, detail: `It was ${answerLabel}` })
-    } else {
-      setAttempt((a) => a + 1)
-    }
+    const nextGuesses = [...guesses, guess ?? { label: 'Skipped', right: false, skipped: true }]
+    if (guess?.right) onChange({ attempt, guesses: nextGuesses, state: 'won' })
+    else if (attempt === CLIPS.length - 1) onChange({ attempt, guesses: nextGuesses, state: 'lost' })
+    else onChange({ attempt: attempt + 1, guesses: nextGuesses, state: 'playing' })
   }
 
   const fromSuggestion = (s: Suggestion): Guess => ({ label: `${s.title} – ${s.artist}`, right: isCorrect(s.title, s.artist) })
@@ -198,7 +307,7 @@ export function Songless({ game, onFinish }: GameProps<SonglessGame>) {
   }, [query])
 
   return (
-    <div className="songless">
+    <>
       <audio ref={audioRef} preload="auto" playsInline />
 
       <div className="songless__player">
@@ -239,8 +348,13 @@ export function Songless({ game, onFinish }: GameProps<SonglessGame>) {
 
       {over ? (
         <motion.div className="songless__answer" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-          <strong>{game.title}</strong>
-          <span>{game.artist}</span>
+          <strong>{song.title}</strong>
+          <span>{song.artist}</span>
+          {next && (
+            <button type="button" className="btn songless__next" onClick={next.go}>
+              Next: {next.label} <ArrowRight size={16} />
+            </button>
+          )}
         </motion.div>
       ) : (
         <div className="songless__guess">
@@ -302,6 +416,6 @@ export function Songless({ game, onFinish }: GameProps<SonglessGame>) {
           )
         })}
       </ol>
-    </div>
+    </>
   )
 }

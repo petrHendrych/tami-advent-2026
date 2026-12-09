@@ -35,8 +35,8 @@ export type PinpointGame = {
   accept: string[]
 }
 
-export type SonglessGame = {
-  type: 'songless'
+/** One song to recognise. */
+export type Song = {
   /**
    * Deezer track id of the exact recording to play – the number in a deezer.com/track/… link.
    * Most reliable; if left out, `deezerQuery` is searched and the top result is used.
@@ -50,6 +50,12 @@ export type SonglessGame = {
   /** ...unless this is true: then only songs by this artist count (for common titles). */
   requireArtist?: boolean
 }
+
+/** A round of a multi-song day, e.g. { label: 'Czech', ...song }. */
+export type SongRound = Song & { label: string }
+
+/** Either a single song, or several rounds shown as tabs (e.g. Czech / International / Drum & bass). */
+export type SonglessGame = { type: 'songless' } & ((Song & { rounds?: undefined }) | { rounds: SongRound[] })
 
 export type PhotoGame = {
   type: 'photo'
@@ -93,6 +99,8 @@ export type GameResult = {
   won: boolean
   /** Short summary, e.g. "Solved in 3/6". */
   detail: string
+  /** Number of songs of a multi-round Name That Tune, so a result from before a day got rounds doesn't count. */
+  rounds?: number
 }
 
 /** Props every game component receives. */
