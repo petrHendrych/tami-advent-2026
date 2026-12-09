@@ -20,18 +20,20 @@ export function useGameResults() {
   }, [results])
 
   const save = useCallback((day: number, result: GameResult) => {
-    setResults((prev) => ({ ...prev, [day]: result }))
+    setResults((prev) => ({ ...prev, [day]: { ...result, version: vault.schedule[day]?.version } }))
   }, [])
 
   const reset = useCallback(() => setResults({}), [])
 
-  // A result only counts for the game as it is now: when a song day was extended to several
-  // rounds after it was played, it opens fresh again.
+  // A result only counts for the game as it is now: when a day's puzzle was changed after it
+  // was played (a new `version`, or a song day extended to several rounds), it opens fresh again.
   const resultFor = useCallback(
     (day: number): GameResult | undefined => {
       const r = results[day]
       const game = vault.schedule[day]
-      if (r && game?.type === 'songless' && (game.rounds?.length ?? 1) !== (r.rounds ?? 1)) return undefined
+      if (!r || !game) return r
+      if ((r.version ?? 1) !== (game.version ?? 1)) return undefined
+      if (game.type === 'songless' && (game.rounds?.length ?? 1) !== (r.rounds ?? 1)) return undefined
       return r
     },
     [results],

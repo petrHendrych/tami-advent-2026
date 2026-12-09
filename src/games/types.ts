@@ -85,7 +85,7 @@ export type SecretWordGame = {
   message: string
 }
 
-export type Game =
+export type Game = (
   | WordleGame
   | ConnectionsGame
   | StrandsGame
@@ -94,6 +94,13 @@ export type Game =
   | PhotoGame
   | TimelineGame
   | SecretWordGame
+) & {
+  /**
+   * Raise this (2, 3, …) when a day's puzzle is changed after it may have been played:
+   * results saved for an older version no longer count, so the day opens fresh.
+   */
+  version?: number
+}
 
 export type GameType = Game['type']
 
@@ -103,6 +110,8 @@ export type GameResult = {
   detail: string
   /** Number of songs of a multi-round Name That Tune, so a result from before a day got rounds doesn't count. */
   rounds?: number
+  /** The game's `version` when this result was saved. */
+  version?: number
 }
 
 /** Props every game component receives. */

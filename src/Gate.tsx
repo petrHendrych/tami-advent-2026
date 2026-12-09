@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import App from './App'
 import { Snow } from './components/Snow'
 import { site } from './content'
-import { unlock, type UnlockResult } from './vault'
+import { unlock, watchForUpdates, type UnlockResult } from './vault'
 
 const messages: Record<Exclude<UnlockResult, 'ok'>, string> = {
   'no-key': 'This calendar is private. Open it with your personal link.',
@@ -16,7 +16,10 @@ export function Gate() {
   const [state, setState] = useState<UnlockResult | 'loading'>('loading')
 
   useEffect(() => {
-    unlock().then(setState)
+    unlock().then((result) => {
+      setState(result)
+      if (result === 'ok') watchForUpdates()
+    })
   }, [])
 
   if (state === 'ok') return <App />

@@ -13,11 +13,40 @@ const STORAGE_KEY = 'tami-advent-2026:key'
 
 const hexToBytes = (hex: string) => new Uint8Array(hex.match(/../g)!.map((b) => parseInt(b, 16)))
 
+/** The random IV of the loaded data.bin – it changes with every `npm run seal`. */
+let loadedIv = ''
+const ivOf = (blob: Uint8Array) => Array.from(blob.slice(0, 12), (b) => b.toString(16).padStart(2, '0')).join('')
+
 async function fetchDecrypted(key: CryptoKey, file: string) {
   const res = await fetch(`${import.meta.env.BASE_URL}vault/${file}`, { cache: 'no-cache' })
   if (!res.ok) throw new Error(`Missing ${file}`)
   const blob = new Uint8Array(await res.arrayBuffer())
+  if (file === 'data.bin') loadedIv = ivOf(blob)
   return crypto.subtle.decrypt({ name: 'AES-GCM', iv: blob.slice(0, 12) }, key, blob.slice(12))
+}
+
+/**
+ * A home-screen app on iPhone is resumed rather than restarted, so it would keep showing the
+ * content it loaded days ago. Whenever the page comes back to the foreground (and every 15 minutes
+ * while open), check whether new content was published and, if so, reload to show it.
+ */
+export function watchForUpdates() {
+  let lastCheck = Date.now()
+  const check = async () => {
+    if (document.visibilityState !== 'visible' || !loadedIv) return
+    lastCheck = Date.now()
+    try {
+      const res = await fetch(`${import.meta.env.BASE_URL}vault/data.bin`, { cache: 'no-store' })
+      if (!res.ok) return
+      const iv = ivOf(new Uint8Array(await res.arrayBuffer()))
+      if (iv !== loadedIv) window.location.reload()
+    } catch {
+      // Offline – try again next time.
+    }
+  }
+  document.addEventListener('visibilitychange', check)
+  window.addEventListener('pageshow', check)
+  window.setInterval(() => Date.now() - lastCheck > 15 * 60_000 && check(), 60_000)
 }
 
 export type UnlockResult = 'ok' | 'no-key' | 'wrong-key' | 'offline'
