@@ -244,7 +244,9 @@ function SongRound({ song, save, onChange, next }: RoundProps) {
   }
 
   const answerKey = titleKey(song.title)
-  const artistKey = normalize(song.artist)
+  // Artist names compare on letters and digits only, with $ read as S ("Ca$hanova" = "Cashanova").
+  const artistLetters = (s: string) => normalize(s).replace(/\$/g, 's').replace(/[^a-z0-9]/g, '')
+  const artistKey = artistLetters(song.artist)
 
   /**
    * A picked song counts if its title matches (bracketed extras like "(Live)" are ignored), by any artist –
@@ -255,8 +257,8 @@ function SongRound({ song, save, onChange, next }: RoundProps) {
     const k = titleKey(title)
     const exact = k === answerKey
     const prefix = k.startsWith(answerKey + ' ')
-    if (artist === undefined) return (exact || prefix) && (!song.requireArtist || normalize(title).includes(artistKey))
-    const sameArtist = normalize(artist).includes(artistKey)
+    if (artist === undefined) return (exact || prefix) && (!song.requireArtist || artistLetters(title).includes(artistKey))
+    const sameArtist = artistLetters(artist).includes(artistKey)
     return song.requireArtist ? (exact || prefix) && sameArtist : exact || (prefix && sameArtist)
   }
 

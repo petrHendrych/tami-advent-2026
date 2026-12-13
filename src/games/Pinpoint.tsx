@@ -14,7 +14,7 @@ export function Pinpoint({ game, onFinish }: GameProps<PinpointGame>) {
     e.preventDefault()
     const g = normalize(guess)
     if (!g || state !== 'playing') return
-    const ok = game.accept.some((a) => g.includes(normalize(a))) || g === normalize(game.answer)
+    const ok = game.accept.some((a) => (game.exact ? g === normalize(a) : g.includes(normalize(a)))) || g === normalize(game.answer)
     if (ok) {
       setState('won')
       setShown(5)

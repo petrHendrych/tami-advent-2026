@@ -33,6 +33,8 @@ export type PinpointGame = {
   answer: string
   /** Accepted guesses: a guess is correct if it contains any of these (case and diacritics ignored). */
   accept: string[]
+  /** Only exact guesses count: the guess must equal the answer or one of `accept` (case and diacritics still ignored). */
+  exact?: boolean
 }
 
 /** One song to recognise. */
