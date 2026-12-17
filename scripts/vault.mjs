@@ -6,7 +6,7 @@
 // The key is the 64-character hex token from Tami's link (…?key=<token>). It is read from
 // private/key.txt or the ADVENT_KEY environment variable. AES-256-GCM, file format: iv(12) | ciphertext | tag(16).
 
-import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto'
+import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto'
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -16,6 +16,11 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const PRIVATE = join(root, 'private')
 const VAULT = join(root, 'public', 'vault')
 const SOURCE = join(root, 'vault-source.bin')
+// Which vault-source.bin the files in private/ were restored from (or last sealed into).
+const BASE = join(PRIVATE, '.base')
+const NOT_BACKED_UP = new Set(['key.txt', '.base'])
+
+const hashOf = (file) => createHash('sha256').update(readFileSync(file)).digest('hex')
 
 function readKey() {
   const file = join(PRIVATE, 'key.txt')
@@ -47,6 +52,20 @@ const walk = (dir) =>
 
 async function seal() {
   const key = readKey()
+
+  // Refuse to seal private/ files that are older than the committed content: sealing them would
+  // silently undo changes made elsewhere (another computer or session). Unseal first, then edit.
+  if (existsSync(SOURCE) && !process.argv.includes('--force')) {
+    const base = existsSync(BASE) ? readFileSync(BASE, 'utf8').trim() : ''
+    if (base !== hashOf(SOURCE)) {
+      console.error(
+        'private/ is not based on the current vault-source.bin (it was changed elsewhere, e.g. after git pull).\n' +
+          'Sealing now would undo those changes. Save your edits, run `npm run unseal`, redo them, then seal.\n' +
+          '(Use `npm run seal -- --force` only if you are sure.)',
+      )
+      process.exit(1)
+    }
+  }
   const { days } = await import(pathToFileURL(join(PRIVATE, 'days.ts')).href)
   const { schedule } = await import(pathToFileURL(join(PRIVATE, 'schedule.ts')).href)
   if (days.length !== 24) throw new Error(`Expected 24 days, got ${days.length}`)
@@ -72,10 +91,11 @@ async function seal() {
   // Backup of every editable source file (the key itself excluded).
   const files = Object.fromEntries(
     walk(PRIVATE)
-      .filter((p) => relative(PRIVATE, p) !== 'key.txt')
+      .filter((p) => !NOT_BACKED_UP.has(relative(PRIVATE, p)))
       .map((p) => [relative(PRIVATE, p), readFileSync(p).toString('base64')]),
   )
   writeFileSync(SOURCE, encrypt(key, Buffer.from(JSON.stringify(files))))
+  writeFileSync(BASE, hashOf(SOURCE))
   console.log(`Sealed ${days.length} days, ${Object.keys(schedule).length} games, ${photos.length} photos.`)
 }
 
@@ -87,6 +107,7 @@ function unseal() {
     mkdirSync(dirname(out), { recursive: true })
     writeFileSync(out, Buffer.from(b64, 'base64'))
   }
+  writeFileSync(BASE, hashOf(SOURCE))
   console.log(`Restored ${Object.keys(files).length} files into private/.`)
 }
 
