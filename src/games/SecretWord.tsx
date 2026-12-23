@@ -40,7 +40,7 @@ export function SecretWord({ game, onFinish }: GameProps<SecretWordGame>) {
 
   return (
     <div className="secret">
-      <div className="secret__grid" style={{ gridTemplateColumns: `repeat(${width}, 1fr)` }} onClick={() => inputRef.current?.focus()}>
+      <div className="secret__grid" style={{ gridTemplateColumns: `repeat(${width}, minmax(0, 1fr))` }} onClick={() => inputRef.current?.focus()}>
         {rows.map((r, ri) =>
           Array.from({ length: width }, (_, ci) => {
             const li = ci - (left - r.secretIndex)

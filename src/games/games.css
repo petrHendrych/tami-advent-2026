@@ -949,6 +949,10 @@
   display: grid;
   place-items: center;
   aspect-ratio: 1;
+  /* A letter must never stretch its square, or long words run off the screen. */
+  min-width: 0;
+  min-height: 0;
+  line-height: 1;
   border: 1px solid rgba(243, 234, 214, 0.25);
   border-radius: 4px;
   font-size: clamp(14px, 4.5vw, 20px);
